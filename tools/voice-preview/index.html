@@ -155,6 +155,24 @@
   .dir { gap: 12px; }
   .proposal { border: 1px solid var(--gold); border-radius: 8px; padding: 10px 12px; background: var(--gold-soft); }
   .proposal .plist { white-space: pre-line; font-size: 13px; margin: 0; }
+  .fix-intro h2 { margin: 6px 0 2px; font-size: 20px; }
+  .fix-group { display: grid; gap: 10px; margin: 18px 0; }
+  .fix-group h3 { margin: 0; font-size: 16px; color: var(--gold); }
+  .fix-card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--panel); display: grid; gap: 8px; }
+  .fix-card.is-done { opacity: .6; }
+  .fix-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fix-name { font-family: "Shippori Mincho", "Yu Mincho", serif; font-size: 18px; }
+  .fix-memo { margin: 0; font-size: 13px; white-space: pre-line; color: var(--ink); }
+  .fix-reason { margin: 0; font-size: 12px; white-space: pre-line; color: var(--muted); }
+  .fix-edit { display: grid; gap: 6px; }
+  .fix-edit textarea { width: 100%; box-sizing: border-box; }
+  .fix-cands { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fix-cand { display: grid; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+  .fix-cand.is-current { border-color: var(--ok); }
+  .fix-line { display: grid; gap: 6px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; }
+  .fix-line.is-done { opacity: .6; }
+  .fix-fields { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; align-items: center; }
+  .fix-fields input { width: 100%; box-sizing: border-box; }
   .step { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
   .step:last-child { border-bottom: 0; padding-bottom: 0; }
   .step h4 { margin: 0; font-size: 13px; color: var(--gold); }
@@ -965,8 +983,19 @@
     render();
   }
   function renderTabs(keys) {
-    const tribes = ["作業中", "未着手", ...TRIBES, "その他"].filter(t => t === "作業中" || castsIn(t, keys).length).concat(["カミ"]);
+    const tribes = (fixCount() ? [FIX_TAB] : []).concat(["作業中", "未着手", ...TRIBES, "その他"].filter(t => t === "作業中" || castsIn(t, keys).length), ["カミ"]);
     if (!tribes.includes(view.tribe)) view.tribe = castsIn("作業中", keys).length ? "作業中" : TRIBES[0];
+    if (view.tribe === FIX_TAB) {
+      const left = Object.keys(data.proposals || {}).filter(k => data.cast[k] && !fixState(k, data.proposals[k]).done).length;
+      $("tribes").replaceChildren(...tribes.map(t => {
+        const b = el("button", "tab", t); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(t === view.tribe));
+        if (t === FIX_TAB) b.append(el("small", "", "残り" + left));
+        b.addEventListener("click", () => setView(t, null));
+        return b;
+      }));
+      $("castTabs").replaceChildren(el("span", "legend", "修正メモをもとにした直し方の一覧です。ここで候補づくり・決定・作り直しまでできます"));
+      return [];
+    }
     // カミのボイスは台本（voices/voice_script.json）が別なので、タブだけ並べて中身は renderKami で作る
     if (view.tribe === "カミ") {
       const kamis = Object.keys(data.kami.kami || {});
@@ -989,6 +1018,7 @@
     $("tribes").replaceChildren(...tribes.map(t => {
       const list = castsIn(t, keys);
       const b = el("button", "tab", t); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(t === view.tribe));
+      if (t === FIX_TAB) { b.append(el("small", "", "残り" + Object.keys(data.proposals || {}).filter(k => data.cast[k] && !fixState(k, data.proposals[k]).done).length)); b.addEventListener("click", () => setView(t, null)); return b; }
       b.append(el("small", "", t === "作業中" || t === "未着手" ? list.length + "人" : list.filter(k => castState(k) === "done").length + "/" + list.length));
       b.addEventListener("click", () => setView(t, null));
       return b;
@@ -1010,6 +1040,166 @@
     const legend = el("span", "legend", "● 緑：声を登録済み　● 金：候補あり　● 灰：未着手");
     $("castTabs").replaceChildren(...chips, legend);
     return view.cast === "*" ? inTribe : inTribe.filter(k => k === view.cast);
+  }
+
+  // ===== 直しのリスト（tools/voice-preview/proposals.json）=====
+  // 修正メモをもとに Claude が用意した提案を、やることごとに並べる。リストの上で候補づくり・決定・作り直しまでできる
+  const FIX_TAB = "直しのリスト";
+  const fixCount = () => Object.keys(data.proposals || {}).length + ((data.proposalsPending || []).length ? 1 : 0);
+  // 提案の進み具合（生成の記録から自動で判定する）
+  function fixState(key, p) {
+    const r = data.record[key] || {}, c = data.cast[key] || {};
+    const since = Date.parse(p.createdAt || 0) || 0;
+    const after = iso => iso && Date.parse(iso) > since;
+    const linesOf = () => (data.items || []).filter(i => i.cast === key);
+    const remade = refs => refs.length > 0 && refs.every(ref => after((data.spoken[ref] || {}).at));
+    const out = {};
+    if (p.voice && Object.keys(p.voice.spec || {}).length) {
+      const fresh = (r.candidates || []).filter(x => after(x.created));
+      const decided = (r.revisions || []).some(x => after(x.at)) || (after(r.registered) && fresh.some(x => x.choice === r.choice));
+      out.voice = decided ? (remade(linesOf().map(i => i.ref)) ? "done" : "decided") : fresh.length ? "cands" : "todo";
+      out.fresh = fresh;
+    } else if (p.voice) {
+      out.pitch = Number(c.pitch_shift || 0) === Number(p.voice.pitch_shift || 0) && remade(linesOf().map(i => i.ref)) ? "done" : "todo";
+    }
+    out.lines = {};
+    for (const ref of Object.keys(p.lines || {})) out.lines[ref] = after((data.spoken[ref] || {}).at) ? "done" : "todo";
+    const all = [out.voice, out.pitch, ...Object.values(out.lines)].filter(Boolean);
+    out.done = all.length > 0 && all.every(s => s === "done");
+    return out;
+  }
+  const FIX_STATE = { todo: "未着手", cands: "候補あり（まだ決めていない）", decided: "決定済み（台詞はまだ前の声）", done: "済み" };
+  const SCENE = { summon: "召喚時", attack: "攻撃時", death: "死亡時", use: "使用時", line: "掛け合い", reply: "掛け合いの返し" };
+  const sceneOf = ref => SCENE[ref.split("-")[1]] || ref;
+  function fixAudio(src) { const a = document.createElement("audio"); a.controls = true; a.preload = "none"; a.src = src + bust(); return a; }
+  function fixCard(key, p) {
+    const c = data.cast[key] || {}, r = data.record[key] || {};
+    const st = fixState(key, p);
+    const box = el("section", "fix-card" + (st.done ? " is-done" : ""));
+    const head = el("div", "fix-head");
+    head.append(el("b", "fix-name", displayName(key)));
+    const badge = el("span", "chip" + (st.done ? " done" : ""), st.done ? "済み" : FIX_STATE[st.voice || st.pitch || "todo"] || "未着手");
+    const open = el("button", "copy small", "このキャラを開く"); open.type = "button";
+    open.addEventListener("click", () => setView(tribesOf(key)[0], key));
+    head.append(badge, open);
+    box.append(head);
+    for (const m of p.memos || []) box.append(el("p", "fix-memo", "メモ：「" + m.memo + "」" + (m.name ? "（" + m.name + "）" : "") + (m.target ? "\n" + m.target : "")));
+    if (p.reason) box.append(el("p", "fix-reason", p.reason));
+    const v = p.voice;
+    // 声を新しく作る提案：説明と見本の文を直してから候補を作り、新しい候補を聴いて決める
+    if (v && Object.keys(v.spec || {}).length) {
+      const spec = Object.assign({}, c.voice_spec || {}, v.spec || {});
+      const desc = el("textarea", "fix-desc"); desc.rows = 5; desc.value = v.description || buildDescription(spec); desc.setAttribute("aria-label", displayName(key) + "の声の説明（英語）");
+      const sample = el("textarea"); sample.rows = 2; sample.value = v.design_text || ""; sample.setAttribute("aria-label", displayName(key) + "の見本の文");
+      const det = el("details", "fix-edit"); det.append(el("summary", "", "声の説明と見本の文を見る・直す"), el("span", "spec-label", "声の説明（英語）"), desc, el("span", "spec-label", "見本の文"), sample);
+      const make = el("button", "copy main", (st.fresh || []).length ? "この内容で候補を追加で作る" : "この内容で候補を作る"); make.type = "button";
+      make.title = "声の追加・編集の回数を1回使います。今ある候補は残ります";
+      make.addEventListener("click", async () => {
+        try {
+          await saveDescription(key, desc.value, spec.gender ? spec : null, sample.value, Number(v.pitch_shift || 0));
+          await runCommand(`${TOOL} design --cast ${key} --keep`, displayName(key) + "の候補を作る");
+        } catch (e) { toast(e.message); }
+      });
+      const row = el("div", "btns"); row.append(make, el("span", "dir-note", "回数を1回使います（今ある候補は残ります）"));
+      box.append(det, row);
+      // 提案のあとに作った候補を、その場で聴いて決める
+      if ((st.fresh || []).length) {
+        const list = el("div", "fix-cands");
+        for (const cand of st.fresh) {
+          const item = el("div", "fix-cand" + (cand.choice === r.choice ? " is-current" : ""));
+          item.append(el("b", "", "候補" + cand.choice + (cand.choice === r.choice ? "（登録中）" : "")), fixAudio("/voices/cards/previews/" + encodeURIComponent(cand.file)));
+          if (cand.choice !== r.choice) {
+            const pick = el("button", "copy small", "これに決めて台詞まで作る"); pick.type = "button";
+            pick.title = "回数を1回使い、台詞（文字数）も作り直します";
+            pick.addEventListener("click", () => runCommand(`${TOOL} pick --cast ${key} --choice ${cand.choice}; if ($?) { ${TOOL} lines --cast ${key} --force }`, displayName(key) + "：候補" + cand.choice + "に決めて台詞を作る"));
+            item.append(pick);
+          }
+          list.append(item);
+        }
+        box.append(el("span", "spec-label", "提案のあとに作った候補"), list);
+      }
+    } else if (v) {
+      // 高さだけ変える提案
+      const n = Number(v.pitch_shift || 0), now = Number(c.pitch_shift || 0);
+      const word = x => x > 0 ? x + "段階上げる" : x < 0 ? -x + "段階下げる" : "変えない";
+      box.append(el("p", "fix-reason", "台詞の高さ：今「" + word(now) + "」→ 提案「" + word(n) + "」"));
+      const go = el("button", "copy main", "高さを「" + word(n) + "」にして全台詞を作り直す"); go.type = "button";
+      go.title = "文字数だけ使います（声の追加・編集の回数は使いません）";
+      go.addEventListener("click", async () => {
+        try {
+          const sp = c.voice_spec && c.voice_spec.gender ? c.voice_spec : null;
+          await saveDescription(key, c.el_description || "", sp, c.design_text || "", n);
+          await runCommand(`${TOOL} lines --cast ${key} --force`, displayName(key) + "の全台詞を作り直す");
+        } catch (e) { toast(e.message); }
+      });
+      const row = el("div", "btns"); row.append(go, el("span", "dir-note", "文字数だけ使います")); box.append(row);
+    }
+    // 台詞ごとの提案：読む文・演技の方針を直して、その台詞だけ作り直す
+    for (const [ref, d] of Object.entries(p.lines || {})) {
+      const it = (data.items || []).find(x => x.ref === ref);
+      const cur = data.directions[ref] || {};
+      const line = el("div", "fix-line" + (st.lines[ref] === "done" ? " is-done" : ""));
+      line.append(el("b", "", sceneOf(ref) + "「" + (it ? it.text : ref) + "」" + (st.lines[ref] === "done" ? "　済み" : "")));
+      const text = el("input"); text.type = "text"; text.value = d.text !== undefined ? d.text : (cur.text || ""); text.placeholder = "読む文（空なら台本のまま）"; text.setAttribute("aria-label", "読む文");
+      const dir = el("input"); dir.type = "text"; dir.value = d.direction !== undefined ? d.direction : (cur.direction || ""); dir.placeholder = "演技の方針"; dir.setAttribute("aria-label", "演技の方針");
+      const tags = el("input"); tags.type = "text"; tags.value = d.tags !== undefined ? d.tags : (cur.tags || ""); tags.placeholder = "演技タグ（例：[crying]）"; tags.setAttribute("aria-label", "演技タグ");
+      const grid = el("div", "fix-fields"); grid.append(el("span", "spec-label", "読む文"), text, el("span", "spec-label", "演技の方針"), dir, el("span", "spec-label", "演技タグ"), tags);
+      const redo = el("button", "copy small", "保存してこの台詞を作り直す"); redo.type = "button";
+      redo.title = "文字数だけ使います";
+      redo.addEventListener("click", async () => {
+        try {
+          await saveDirection(ref, { text: text.value.trim() === (it ? it.text : "") ? "" : text.value.trim(), direction: dir.value.trim(), tags: tags.value.trim(), stability: d.stability !== undefined ? d.stability : (cur.stability ?? null), tempo: cur.tempo ?? null });
+          await runCommand(`${TOOL} lines --ref ${ref} --force`, displayName(key) + "：" + sceneOf(ref) + "を作り直す");
+        } catch (e) { toast(e.message); }
+      });
+      const row = el("div", "btns"); row.append(fixAudio("/voices/cards/" + encodeURIComponent(ref) + ".mp3"), redo);
+      const prev = (data.prevVoices || {})[ref];
+      line.append(grid, row);
+      if (prev) line.append(el("span", "dir-note", "前の声も残っています（このキャラを開くと聴き比べられます）"));
+      box.append(line);
+    }
+    return box;
+  }
+  function renderFixList() {
+    const props = data.proposals || {};
+    const keys = Object.keys(props).filter(k => data.cast[k]);
+    const groups = [
+      ["声を作り直す", "声そのもの（年齢・高さ・声質）を変えます。候補づくり1回＋決める1回で、声の追加・編集の回数を使います", k => props[k].voice && Object.keys(props[k].voice.spec || {}).length],
+      ["高さを変える", "声は今のまま、台詞の高さだけ変えて作り直します（文字数だけ使います）", k => props[k].voice && !Object.keys(props[k].voice.spec || {}).length],
+      ["台詞を直す", "声は今のまま、読み方や演じ方を直して台詞だけ作り直します（文字数だけ使います）", k => !props[k].voice && Object.keys(props[k].lines || {}).length],
+    ];
+    const frag = document.createDocumentFragment();
+    const intro = el("div", "fix-intro");
+    const stOf = Object.fromEntries(keys.map(k => [k, fixState(k, props[k])]));
+    const left = keys.filter(k => !stOf[k].done).length;
+    intro.append(el("h2", "", "直しのリスト"), el("p", "dir-note", "修正メモをもとに Claude が用意した直し方です。ここで候補づくり・決定・作り直しまでできます（進み具合は作った記録から自動で変わります）\n残り" + left + "件／全" + keys.length + "件"));
+    frag.append(intro);
+    for (const [title, note, test] of groups) {
+      const list = keys.filter(test).sort((a, b) => Number(stOf[a].done) - Number(stOf[b].done));
+      if (!list.length) continue;
+      const sec = el("section", "fix-group");
+      sec.append(el("h3", "", title + "（残り" + list.filter(k => !stOf[k].done).length + "／" + list.length + "）"), el("p", "dir-note", note));
+      for (const k of list) sec.append(fixCard(k, props[k]));
+      frag.append(sec);
+    }
+    // 台詞の文を変えるかどうか、キジマの判断を待っているもの
+    const pending = data.proposalsPending || [];
+    if (pending.length) {
+      const sec = el("section", "fix-group");
+      sec.append(el("h3", "", "判断待ち（" + pending.length + "件）"), el("p", "dir-note", "台詞の文をカードのフレーバーテキストに寄せてほしい、というメモです。以前の「フレーバーの言い回しを使わず、対戦の場面に合わせる」方針とぶつかるので、寄せるかどうかを決めてから Claude に伝えてください（寄せる場合も台詞の作り直しだけで済みます）"));
+      for (const p of pending) {
+        const card = el("section", "fix-card");
+        const head = el("div", "fix-head"); head.append(el("b", "fix-name", p.cast || ""));
+        const key = Object.keys(data.cast).find(k => displayName(k) === p.cast || k === p.cast);
+        if (key) { const open = el("button", "copy small", "このキャラを開く"); open.type = "button"; open.addEventListener("click", () => setView(tribesOf(key)[0], key)); head.append(open); }
+        card.append(head);
+        for (const m of p.memos || []) card.append(el("p", "fix-memo", "メモ：「" + m.memo + "」" + (m.name ? "（" + m.name + "）" : "")));
+        sec.append(card);
+      }
+      frag.append(sec);
+    }
+    if (!keys.length && !pending.length) frag.append(el("div", "empty", "直す予定のものはありません"));
+    $("list").replaceChildren(frag);
   }
 
   // ===== カミのボイス（voices/voice_script.json）=====
@@ -1165,6 +1355,7 @@
     const keys = allKeys;
     const visible = new Set(renderTabs(allKeys));
     if (view.tribe === "カミ") return renderKami();
+    if (view.tribe === FIX_TAB) return renderFixList();
     let shown = 0, withVoice = 0, withCand = 0;
     const frag = document.createDocumentFragment();
     for (const key of keys) {
@@ -1358,7 +1549,7 @@
     // 音声がまだ前の台詞のものは、作り直すまで共有ページには入れない
     const nWaiting = Object.entries(pending || {}).filter(([ref, p]) => { const m = (spokenLog || {})[ref]; return !m || !(m.line === p.text || sameAsScript(p.text, m.line)); }).length;
     $("pendingSync").textContent = nPending ? "｜共有ページの台本にまだ入れていない台詞：" + nPending + "本（Claude に伝えるとそろえます" + (nWaiting ? "。うち" + nWaiting + "本は音声を作り直すまで入れません" : "") + "）" : "";
-    data = { cast: cast.cast || {}, record, lines: script.lines || {}, pairs: pairs.pairs || {}, items: list && list.items, directions: dirs.directions || {}, takes: takesRes.takes || {}, readings: readingsRes.readings || {}, directionMap: tagMap.map || [], heard: heard || {}, spoken: spokenLog || {}, kami: kamiScript || { kami: {} }, kamiManifest: kamiManifest || { kami: {} }, kamiStudio: kamiStudio || { kami: {} }, proposals: (proposalsRes && proposalsRes.proposals) || {}, prevVoices: prevVoices || {} };
+    data = { cast: cast.cast || {}, record, lines: script.lines || {}, pairs: pairs.pairs || {}, items: list && list.items, directions: dirs.directions || {}, takes: takesRes.takes || {}, readings: readingsRes.readings || {}, directionMap: tagMap.map || [], heard: heard || {}, spoken: spokenLog || {}, kami: kamiScript || { kami: {} }, kamiManifest: kamiManifest || { kami: {} }, kamiStudio: kamiStudio || { kami: {} }, proposals: (proposalsRes && proposalsRes.proposals) || {}, proposalsPending: (proposalsRes && proposalsRes.pending) || [], prevVoices: prevVoices || {} };
     renderReadings();
     await render();
   }
