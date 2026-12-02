@@ -309,21 +309,37 @@
     });
     for (const parts of steps) {
       if (me.stopped) return;
-      // 同時に話す台詞は一緒に、順番に話す台詞は1人ずつ
-      if (parts.every(p => p.together)) await Promise.all(parts.map(p => playOne(p.ref)));
-      else for (const p of parts) { if (me.stopped) return; await playOne(p.ref); }
+      // 同時に話す部分（同時の印が続くところ）は一緒に、順番に話す部分は1人ずつ（ゲームと同じ。例：ライカ→コマ→2人同時に）
+      for (const run of togetherRuns(parts)) {
+        if (me.stopped) return;
+        if (run.length > 1) await Promise.all(run.map(p => playOne(p.ref)));
+        else await playOne(run[0].ref);
+      }
     }
     if (seqPlaying === me) me.stop();
+  }
+  // 同時の印が2つ以上続くところを1つのまとまりにする（ゲームの音声の一覧と同じ分け方）
+  function togetherRuns(parts) {
+    const runs = [];
+    for (const p of parts) {
+      const last = runs[runs.length - 1];
+      if (p.together && last && last[0].together) last.push(p); else runs.push([p]);
+    }
+    return runs;
   }
   function multiBox(it) {
     const parts = partsOf(it);
     if (parts.length < 2) return null;
     const box = el("div", "multi");
-    const together = parts.every(p => p.together);
-    box.append(el("span", "multi-head", parts.length + "人をまたぐ台詞（" + (together ? "同時に話す" : "順番に話す") + "）"));
+    const runs = togetherRuns(parts);
+    const mixed = runs.some(r => r.length > 1);
+    const how = runs.length === 1 && mixed ? "同時に話す" : mixed ? "順番に話し、一部を同時に話す" : "順番に話す";
+    box.append(el("span", "multi-head", parts.length + "人をまたぐ台詞（" + how + "）"));
+    const inRun = new Set(runs.filter(r => r.length > 1).flat());
     parts.forEach((p, i) => {
       const who = p.speaker || displayName(p.cast);
-      box.append(el("span", "multi-part" + (p.ref === it.ref ? " me" : ""), (i + 1) + ". " + who + "「" + spokenOf(p) + "」" + (p.ref === it.ref ? "　← この台詞" : "")));
+      const mark = runs.length > 1 && inRun.has(p) ? "（同時）" : "";
+      box.append(el("span", "multi-part" + (p.ref === it.ref ? " me" : ""), (i + 1) + ". " + who + mark + "「" + spokenOf(p) + "」" + (p.ref === it.ref ? "　← この台詞" : "")));
     });
     return box;
   }
