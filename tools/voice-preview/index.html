@@ -1181,6 +1181,15 @@
       state.textContent = r.released ? "声削除済み" : r.voiceId ? (r.source === "library" ? "ライブラリの声で登録済み" : `候補${r.choice}で登録済み`) : cands.length ? `候補${cands.length}個` : "未着手";
       const labels = document.createElement("span"); labels.className = "labels"; labels.textContent = (c.labels || []).join("／") + `｜台詞${c.lines || 0}本`;
       head.append(name, state, labels);
+      // 声を決め直したキャラ：いつ・どの候補からどの候補へ変えたかを見出しに出す
+      const revs = r.revisions || [];
+      if (revs.length) {
+        const last = revs[revs.length - 1], d = new Date(last.at);
+        const rc = document.createElement("span"); rc.className = "chip done";
+        rc.textContent = "声を作り直し済み（" + (d.getMonth() + 1) + "/" + d.getDate() + (last.fromChoice ? "：候補" + last.fromChoice + "→" + last.toChoice : "") + "）";
+        rc.title = revs.map(x => new Date(x.at).toLocaleString("ja-JP") + "　候補" + (x.fromChoice || "?") + "→候補" + x.toChoice).join("\n");
+        head.append(rc);
+      }
       if ((data.proposals || {})[key]) { const pc = document.createElement("span"); pc.className = "chip"; pc.textContent = "💡 Claude の提案あり"; pc.title = "修正メモをもとにした提案があります。「声のイメージを変える」の中にあります"; head.append(pc); }
       if (r.voiceId && !r.released) {
         const mk = document.createElement("button"); mk.type = "button"; mk.className = "copy main"; mk.textContent = "台詞を作る（未作成の分）";
@@ -1284,6 +1293,23 @@
             all.addEventListener("click", () => playSeq(it, all));
             acts.prepend(all);
           }
+          // 声を決め直す前の声で作った音声が残っていれば、聴き比べられるようにする
+          const prev = (data.prevVoices || {})[it.ref];
+          if (prev) {
+            const pb = document.createElement("button"); pb.type = "button"; pb.className = "copy small";
+            pb.textContent = "▶ 前の声"; pb.title = "声を決め直す前の声（" + (prev.fromChoice ? "候補" + prev.fromChoice : "前の声") + "）で作った音声";
+            let pa = null;
+            pb.addEventListener("click", () => {
+              if (pa && !pa.paused) { pa.pause(); return; }
+              pa = new Audio("/voices/cards/" + prev.file.split("/").map(encodeURIComponent).join("/") + bust());
+              pa.volume = typeof volume === "number" ? volume : 1;
+              pa.addEventListener("play", () => { pb.textContent = "■ 止める"; });
+              pa.addEventListener("pause", () => { pb.textContent = "▶ 前の声"; });
+              pa.addEventListener("ended", () => { pb.textContent = "▶ 前の声"; });
+              pa.play().catch(() => { pb.textContent = "▶ 前の声"; });
+            });
+            acts.prepend(pb);
+          }
           row.append(cardThumb(it.cardId || it.ref, it.card), t, holder, acts, panel); list.append(row);
           exists(url).then(ok => {
             if (ok) { made++; const au = document.createElement("audio"); au.controls = true; au.preload = "none"; au.src = url + bust(); holder.replaceWith(au); }
@@ -1317,6 +1343,8 @@
     ]);
     // 修正メモをもとに Claude が用意した、声の作り直し・演技の方針の提案（tools/voice-preview/proposals.json）
     const proposalsRes = await getJson("/tools/voice-preview/proposals.json", { proposals: {} });
+    // 声を決め直す前の声で作った音声の一覧（voices/cards/_old/prev_voices.json）
+    const prevVoices = await getJson("/voices/cards/_old/prev_voices.json", {});
     const spokenLog = await getJson("/voices/cards/spoken.json", {});
     // カミのボイス：台本・ゲームの音声の一覧・試聴室で作った音声の一覧
     const [kamiScript, kamiManifest, kamiStudio] = await Promise.all([
@@ -1330,7 +1358,7 @@
     // 音声がまだ前の台詞のものは、作り直すまで共有ページには入れない
     const nWaiting = Object.entries(pending || {}).filter(([ref, p]) => { const m = (spokenLog || {})[ref]; return !m || !(m.line === p.text || sameAsScript(p.text, m.line)); }).length;
     $("pendingSync").textContent = nPending ? "｜共有ページの台本にまだ入れていない台詞：" + nPending + "本（Claude に伝えるとそろえます" + (nWaiting ? "。うち" + nWaiting + "本は音声を作り直すまで入れません" : "") + "）" : "";
-    data = { cast: cast.cast || {}, record, lines: script.lines || {}, pairs: pairs.pairs || {}, items: list && list.items, directions: dirs.directions || {}, takes: takesRes.takes || {}, readings: readingsRes.readings || {}, directionMap: tagMap.map || [], heard: heard || {}, spoken: spokenLog || {}, kami: kamiScript || { kami: {} }, kamiManifest: kamiManifest || { kami: {} }, kamiStudio: kamiStudio || { kami: {} }, proposals: (proposalsRes && proposalsRes.proposals) || {} };
+    data = { cast: cast.cast || {}, record, lines: script.lines || {}, pairs: pairs.pairs || {}, items: list && list.items, directions: dirs.directions || {}, takes: takesRes.takes || {}, readings: readingsRes.readings || {}, directionMap: tagMap.map || [], heard: heard || {}, spoken: spokenLog || {}, kami: kamiScript || { kami: {} }, kamiManifest: kamiManifest || { kami: {} }, kamiStudio: kamiStudio || { kami: {} }, proposals: (proposalsRes && proposalsRes.proposals) || {}, prevVoices: prevVoices || {} };
     renderReadings();
     await render();
   }

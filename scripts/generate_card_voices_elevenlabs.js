@@ -347,6 +347,12 @@ async function call(pathname, body, binary = false) {
     if (res.ok) return binary ? Buffer.from(await res.arrayBuffer()) : res.json();
     const text = await res.text();
     if ((res.status === 429 || res.status >= 500) && attempt < 5) { await sleep(3000 * attempt); continue; }
+    // 契約の上限は、やり直しても通らないので日本語で理由を出す
+    if (/voice_add_edit_limit_reached/.test(text)) {
+      const m = /limit of voice add\/edit operations \((\d+)\)/.exec(text);
+      throw new Error(`ElevenLabs の今月の「声の追加・編集」の回数の上限${m ? "（" + m[1] + "回）" : ""}に達しました。候補を作る・候補を声として登録する操作は、ElevenLabs の毎月のリセット日まで使えません（リセット日は ElevenLabs のサイトの契約の画面で確かめられます。急ぐ場合は契約の変更が必要です）。登録済みの声で台詞を作る操作は、この回数とは別の枠です。`);
+    }
+    if (/quota_exceeded/.test(text)) throw new Error("ElevenLabs の今月の文字数の上限に達しました。リセット日まで台詞を作れません（契約の画面で確かめられます）。");
     throw new Error(`API ${res.status}: ${text.slice(0, 500)}`);
   }
 }
@@ -450,6 +456,8 @@ async function pick() {
     voiceId = cand.generated_voice_id;
     console.log(`${key}：候補${cand.choice}はもう登録されています（${voiceId}）`);
   }
+  // 声を決め直したことを記録する（試聴室で「声を作り直し済み」と出し、前の声と聴き比べられるようにする）
+  if (previous && previous !== voiceId) r.revisions = [...(r.revisions || []), { at: new Date().toISOString(), fromChoice: r.choice || null, toChoice: cand.choice }];
   Object.assign(r, { voiceId, choice: cand.choice, registered: new Date().toISOString(), released: undefined });
   writeJson(recordFile, record);
   console.log(`${key}：候補${cand.choice}を登録しました（${voiceId}）`);
@@ -460,6 +468,21 @@ async function pick() {
     r.previousVoiceIds = [...(r.previousVoiceIds || []), previous];
     writeJson(recordFile, record);
   }
+}
+
+/* 前の声の音声を voices/cards/_old/台詞ID.prev-voice.mp3 に残し、一覧（_old/prev_voices.json）に書く。
+   残すのは直前の声の1本だけ（決め直すたびに入れ替わる）。_old は配信用の一覧（asset_hashes）に入らない */
+function savePrevVoice(ref, file, rec) {
+  const oldDir = path.join(outDir, "_old");
+  fs.mkdirSync(oldDir, { recursive: true });
+  const name = `${ref}.prev-voice.mp3`;
+  fs.copyFileSync(file, path.join(oldDir, name));
+  const indexFile = path.join(oldDir, "prev_voices.json");
+  const index = readJson(indexFile, {});
+  const last = (rec.revisions || [])[(rec.revisions || []).length - 1] || {};
+  index[ref] = { file: "_old/" + name, savedAt: new Date().toISOString(), madeAt: new Date(fs.statSync(file).mtimeMs).toISOString(), fromChoice: last.fromChoice ?? null };
+  writeJson(indexFile, index);
+  console.log(`  前の声の音声を残しました：voices/cards/_old/${name}`);
 }
 
 async function lines() {
@@ -495,6 +518,9 @@ async function lines() {
     const voiceId = c.kami ? (kamiIds[c.kami] && kamiIds[c.kami].id) : (record[it.cast] && record[it.cast].voiceId);
     if (!voiceId) { console.warn(`${it.ref}：${it.cast} の声が未登録です（design → pick を先に）`); failed.push(it.ref); continue; }
     if (record[it.cast] && record[it.cast].released) { console.warn(`${it.ref}：${it.cast} の声は削除済みのため作れません`); failed.push(it.ref); continue; }
+    // 声を決め直したあとで台詞を作り直すときは、上書きする前の音声（前の声で作ったもの）を「前の声」として残す
+    const rec = record[it.cast] || {};
+    if (!takes && fs.existsSync(out) && rec.registered && fs.statSync(out).mtimeMs < Date.parse(rec.registered)) savePrevVoice(it.ref, out, rec);
     // 台詞ごとの読み上げ文の上書き（card_voice_cast.json の tts に { "n051-summon": "…" } と書く）
     const dir = directions[it.ref] || {};
     // 英語の演技タグ（手で書いたもの＋方針から作ったもの、合わせて3つまで）
