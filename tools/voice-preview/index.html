@@ -736,14 +736,16 @@
           toast("提案を欄に入れました。内容を確かめて「保存して、候補を作る」を押してください");
         });
         const b = el("div", "btns"); b.append(apply); sP.append(b);
-        sP.append(el("p", "dir-note", "今ある候補は残ったまま、新しい説明の候補が増えます（気に入らなければ「前の説明」から戻せます）。"));
+        // 声そのものを変える提案のときだけ（高さだけ変える提案では候補は作らない）
+        if (v.spec && Object.keys(v.spec).length) sP.append(el("p", "dir-note", "今ある候補は残ったまま、新しい説明の候補が増えます（気に入らなければ「前の説明」から戻せます）。"));
       }
       // 台詞ごとの演技の方針の提案
       for (const [ref, d] of Object.entries(prop.lines || {})) {
         const it = (data.items || []).find(x => x.ref === ref);
         const row = el("div", "btns");
         const desc = [d.direction && "方針：" + d.direction, d.tags && "タグ：" + d.tags, d.text && "読む文：" + d.text].filter(Boolean).join("／");
-        row.append(el("span", "", (it ? it.situation || ref : ref) + "「" + (it ? it.text : "") + "」 → " + desc));
+        const scene = ({ summon: "召喚時", attack: "攻撃時", death: "死亡時", use: "使用時", line: "掛け合い", reply: "掛け合いの返し" })[ref.split("-")[1]] || ref;
+        row.append(el("span", "", scene + "「" + (it ? it.text : "") + "」 → " + desc));
         const save = el("button", "copy small", "この方針を保存"); save.type = "button";
         save.addEventListener("click", async () => {
           const cur = data.directions[ref] || {};
