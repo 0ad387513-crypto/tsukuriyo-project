@@ -1134,6 +1134,38 @@
       });
       const row = el("div", "btns"); row.append(go, el("span", "dir-note", "文字数だけ使います")); box.append(row);
     }
+    // 声・高さを変えたキャラは、作った台詞をその場で聴けるようにする（前の声が残っていれば聴き比べも）
+    if (v) {
+      const its = (data.items || []).filter(i => i.cast === key);
+      const regAt = Date.parse(r.registered || 0) || 0;
+      const fresh = its.filter(i => Date.parse((data.spoken[i.ref] || {}).at || 0) > Math.max(regAt, Date.parse(p.createdAt || 0) || 0)).length;
+      const det = el("details", "fix-edit");
+      det.open = st.voice === "decided" || st.voice === "done" || st.pitch === "done";
+      det.append(el("summary", "", "作った台詞を聴く（" + its.length + "本" + (fresh ? "・うち" + fresh + "本は今の声で作り直し済み" : "") + "）"));
+      for (const i of its) {
+        const madeNow = Date.parse((data.spoken[i.ref] || {}).at || 0) > regAt;
+        const line = el("div", "fix-line");
+        line.append(el("b", "", sceneOf(i.ref) + "「" + i.text + "」" + (madeNow ? "" : "　※まだ前の声")));
+        const row = el("div", "btns"); row.append(fixAudio("/voices/cards/" + encodeURIComponent(i.ref) + ".mp3"));
+        const prev = (data.prevVoices || {})[i.ref];
+        if (prev) {
+          const pb = el("button", "copy small", "▶ 前の声"); pb.type = "button";
+          let pa = null;
+          pb.addEventListener("click", () => {
+            if (pa && !pa.paused) { pa.pause(); return; }
+            pa = new Audio("/voices/cards/" + prev.file.split("/").map(encodeURIComponent).join("/") + bust());
+            pa.volume = typeof volume === "number" ? volume : 1;
+            pa.addEventListener("play", () => { pb.textContent = "■ 止める"; });
+            pa.addEventListener("pause", () => { pb.textContent = "▶ 前の声"; });
+            pa.addEventListener("ended", () => { pb.textContent = "▶ 前の声"; });
+            pa.play().catch(() => { pb.textContent = "▶ 前の声"; });
+          });
+          row.append(pb);
+        }
+        line.append(row); det.append(line);
+      }
+      box.append(det);
+    }
     // 台詞ごとの提案：読む文・演技の方針を直して、その台詞だけ作り直す
     for (const [ref, d] of Object.entries(p.lines || {})) {
       const it = (data.items || []).find(x => x.ref === ref);
