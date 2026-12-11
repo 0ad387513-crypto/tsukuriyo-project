@@ -1086,7 +1086,8 @@
       out.pitch = Number(c.pitch_shift || 0) === Number(p.voice.pitch_shift || 0) && remade(linesOf().map(i => i.ref)) ? "done" : "todo";
     }
     out.lines = {};
-    for (const ref of Object.keys(p.lines || {})) out.lines[ref] = after((data.spoken[ref] || {}).at) ? "done" : "todo";
+    // 台詞ごとの提案に since（提案した日時）があれば、それより後に作り直したかで判定する（声を決めたあとに演技だけ直す提案のため）
+    for (const [ref, ld] of Object.entries(p.lines || {})) { const at = Date.parse((data.spoken[ref] || {}).at || 0) || 0; out.lines[ref] = at > Math.max(since, Date.parse((ld || {}).since || 0) || 0) ? "done" : "todo"; }
     const all = [out.voice, out.pitch, ...Object.values(out.lines)].filter(Boolean);
     // 作り直しが記録の上で済んだか（made）と、キジマが「完了」を押したか（done）は別。黒くするのは done だけ
     out.made = all.length > 0 && all.every(s => s === "done");
@@ -1103,7 +1104,7 @@
     const box = el("section", "fix-card" + (st.done ? " is-done" : "")); box.dataset.key = key;
     const head = el("div", "fix-head");
     head.append(el("b", "fix-name", displayName(key)));
-    const badge = el("span", "chip" + (st.done ? " done" : ""), st.done ? "完了" : FIX_STATE[st.voice || st.pitch || (st.made ? "done" : "todo")] || "未着手");
+    const badge = el("span", "chip" + (st.done ? " done" : ""), st.done ? "完了" : (!st.made && [st.voice, st.pitch].filter(Boolean).every(x => x === "done") && Object.values(st.lines).includes("todo")) ? "台詞の演じ方の作り直し待ち" : FIX_STATE[st.voice || st.pitch || (st.made ? "done" : "todo")] || "未着手");
     // 完了にする・取り消す（押したときだけ黒くなる）
     const doneBtn = el("button", "copy small", st.done ? "完了を取り消す" : "完了にする"); doneBtn.type = "button";
     doneBtn.addEventListener("click", async () => {
