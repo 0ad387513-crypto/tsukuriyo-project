@@ -1086,6 +1086,9 @@
     for (const m of p.memos || []) box.append(el("p", "fix-memo", "メモ：「" + m.memo + "」" + (m.name ? "（" + m.name + "）" : "") + (m.target ? "\n" + m.target : "")));
     if (p.reason) box.append(el("p", "fix-reason", p.reason));
     const v = p.voice;
+    // 声を ElevenLabs から消したキャラは、今の声で台詞を作り直せない（高さ・台詞だけの直しはできない）
+    const voiceGone = !!r.released && !(v && Object.keys(v.spec || {}).length);
+    if (voiceGone) box.append(el("p", "dir-note warn", "このキャラの声は ElevenLabs から削除済み（" + String(r.released).slice(0, 10) + "）なので、今の声で台詞を作り直すことはできません。直すには、新しく声を作るところから必要です（Claude に伝えてください）"));
     // 声を新しく作る提案：説明と見本の文を直してから候補を作り、新しい候補を聴いて決める
     if (v && Object.keys(v.spec || {}).length) {
       const spec = Object.assign({}, c.voice_spec || {}, v.spec || {});
@@ -1132,6 +1135,7 @@
           await runCommand(`${TOOL} lines --cast ${key} --force`, displayName(key) + "の全台詞を作り直す");
         } catch (e) { toast(e.message); }
       });
+      if (voiceGone) go.disabled = true;
       const row = el("div", "btns"); row.append(go, el("span", "dir-note", "文字数だけ使います")); box.append(row);
     }
     // 声・高さを変えたキャラは、作った台詞をその場で聴けるようにする（前の声が残っていれば聴き比べも）
@@ -1184,6 +1188,7 @@
           await runCommand(`${TOOL} lines --ref ${ref} --force`, displayName(key) + "：" + sceneOf(ref) + "を作り直す");
         } catch (e) { toast(e.message); }
       });
+      if (voiceGone) redo.disabled = true;
       const row = el("div", "btns"); row.append(fixAudio("/voices/cards/" + encodeURIComponent(ref) + ".mp3"), redo);
       const prev = (data.prevVoices || {})[ref];
       line.append(grid, row);

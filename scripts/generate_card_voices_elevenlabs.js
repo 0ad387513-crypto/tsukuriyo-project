@@ -444,6 +444,20 @@ async function pick() {
   const cand = r && (r.candidates || []).find(x => String(x.choice) === choice);
   if (!cand) { console.error("その候補が見つかりません。先に design を実行してください。"); process.exitCode = 1; return; }
   const previous = r.voiceId && !r.released ? r.voiceId : null;
+  const fromChoice = r.choice || null;
+  // 別の候補に決め直すときは、前の声を先に ElevenLabs から消して枠を空けてから登録する
+  // （登録を先にすると、声の枠（30）がいっぱいのときに止まる）。消したあと登録に失敗したら「声削除済み」のまま残る
+  let previousDeleted = false;
+  if (previous && previous !== cand.generated_voice_id) {
+    try {
+      await request("DELETE", `/voices/${previous}`);
+      previousDeleted = true;
+      console.log(`  前の声（${previous}）を ElevenLabs から削除して、枠を空けました`);
+      r.previousVoiceIds = [...(r.previousVoiceIds || []), previous];
+      r.released = new Date().toISOString();
+      writeJson(recordFile, record);
+    } catch (e) { console.warn(`  前の声（${previous}）を先に削除できませんでした：${String(e.message || e).slice(0, 200)}`); }
+  }
   let voiceId;
   try {
     const json = await call("/text-to-voice", { voice_name: `tsukuriyo-card-${key}`.slice(0, 100), voice_description: (cand.description || r.description || "").slice(0, 500), generated_voice_id: cand.generated_voice_id });
@@ -452,17 +466,17 @@ async function pick() {
     // 同じ候補をもう一度登録しようとしたとき（ElevenLabs では候補のIDがそのまま声のIDになる）は、登録済みとして続ける
     if (!/already been created/.test(String(e.message))) throw e;
     // 一度登録して ElevenLabs から外した候補は、もう使えない
-    if (r.released || (r.previousVoiceIds || []).includes(cand.generated_voice_id)) throw new Error(`${key}：候補${cand.choice}は一度登録して ElevenLabs から削除した声なので、もう使えません。候補を新しく作ってください`);
+    if ((r.released && !previousDeleted) || (r.previousVoiceIds || []).includes(cand.generated_voice_id)) throw new Error(`${key}：候補${cand.choice}は一度登録して ElevenLabs から削除した声なので、もう使えません。候補を新しく作ってください`);
     voiceId = cand.generated_voice_id;
     console.log(`${key}：候補${cand.choice}はもう登録されています（${voiceId}）`);
   }
   // 声を決め直したことを記録する（試聴室で「声を作り直し済み」と出し、前の声と聴き比べられるようにする）
-  if (previous && previous !== voiceId) r.revisions = [...(r.revisions || []), { at: new Date().toISOString(), fromChoice: r.choice || null, toChoice: cand.choice }];
+  if ((previous && previous !== voiceId) || (r.released && fromChoice && fromChoice !== cand.choice)) r.revisions = [...(r.revisions || []), { at: new Date().toISOString(), fromChoice, toChoice: cand.choice }];
   Object.assign(r, { voiceId, choice: cand.choice, registered: new Date().toISOString(), released: undefined });
   writeJson(recordFile, record);
   console.log(`${key}：候補${cand.choice}を登録しました（${voiceId}）`);
-  // 別の候補で登録し直したときは、前の声を ElevenLabs から消して枠を空ける
-  if (previous && previous !== voiceId) {
+  // 先に消せなかったときは、登録のあとでもう一度消す
+  if (previous && previous !== voiceId && !previousDeleted) {
     try { await request("DELETE", `/voices/${previous}`); console.log(`  前の声（${previous}）は ElevenLabs から削除しました`); }
     catch (e) { console.warn(`  前の声（${previous}）を削除できませんでした：${String(e.message || e).slice(0, 200)}`); }
     r.previousVoiceIds = [...(r.previousVoiceIds || []), previous];
