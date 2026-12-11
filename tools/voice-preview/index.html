@@ -173,6 +173,7 @@
   .fix-line.is-done { opacity: .6; }
   .fix-fields { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; align-items: center; }
   .fix-fields input { width: 100%; box-sizing: border-box; }
+  .jump-flash { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 8px; transition: outline-color 2s; }
   .step { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
   .step:last-child { border-bottom: 0; padding-bottom: 0; }
   .step h4 { margin: 0; font-size: 13px; color: var(--gold); }
@@ -825,6 +826,9 @@
       showRunner("作り直せません", "ng", "「" + released.map(displayName).join("」「") + "」の声は、台詞が完成したので ElevenLabs から外しています。そのため、この声で台詞を作り直すことはできません（入力した指定は保存されています）。\n作り直したいときは、そのキャラの候補を新しく作って登録し直してください（声の枠を1つ使います）。");
       return;
     }
+    // 台詞を作る命令なら、終わったあとにその台詞を聴くところへ移る
+    const lineSteps = steps.filter(st => st.command === "lines" && !st.word);
+    jumpAfterJob = lineSteps.length ? { casts: [...new Set(lineSteps.flatMap(st => st.cast ? [st.cast] : (data.items || []).filter(i => i.ref === st.ref || i.group === st.ref).map(i => i.cast)))], refs: lineSteps.filter(st => st.ref).map(st => st.ref) } : null;
     let res, j;
     try {
       res = await fetch("/__dev/voice-run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ steps, label: label || cmd.replace(/^.*generate_card_voices_elevenlabs\.js /, "") }) });
@@ -846,7 +850,26 @@
     if (job.running) { showRunner("実行中…（" + job.label + "）", "", "ElevenLabs で作っています。数秒〜数十秒かかります。", job.log.trim()); runnerTimer = setTimeout(pollRunner, 1000); return; }
     const ok = job.code === 0 && !/×|失敗|作れなかった/.test(job.log);
     showRunner(ok ? "完了しました（" + job.label + "）" : "うまくいかなかった所があります（" + job.label + "）", ok ? "ok" : "ng", ok ? "下の一覧を最新にしました。聴いて確かめてください。" : /voice_limit_reached|maximum amount of custom voices/.test(job.log) ? "ElevenLabs に登録できる声の数が上限（30）に達していて、新しい声を登録できませんでした。台詞が全部できたキャラの声を外すと空きます（作った音声はそのまま残ります）。Claude に「確定したキャラの声を外して」と伝えてください。" : "下の記録を確認してください。", job.log.trim());
-    rememberScroll(); await load(); restoreScroll();
+    const jump = ok ? jumpAfterJob : null; jumpAfterJob = null;
+    rememberScroll(); await load();
+    if (!(jump && jumpToLines(jump))) restoreScroll();
+  }
+  // 台詞を作り終えたら、その台詞を聴くところへ移る（直しのリストなら「作った台詞を聴く」を開く。キャラのページならその台詞の行）
+  let jumpAfterJob = null;
+  function jumpToLines(jump) {
+    const flash = node => { node.classList.add("jump-flash"); setTimeout(() => node.classList.remove("jump-flash"), 2400); };
+    if (view.tribe === FIX_TAB) {
+      for (const ref of jump.refs) { const line = document.querySelector('.fix-line[data-ref="' + CSS.escape(ref) + '"]'); if (line) { const d = line.closest("details"); if (d) d.open = true; line.scrollIntoView({ block: "center" }); flash(line); return true; } }
+      for (const key of jump.casts) {
+        const card = document.querySelector('.fix-card[data-key="' + CSS.escape(key) + '"]');
+        const det = card && card.querySelector("details.fix-heard");
+        if (det) { det.open = true; det.scrollIntoView({ block: "start" }); flash(det); return true; }
+      }
+      return false;
+    }
+    for (const ref of jump.refs) { const row = document.querySelector('.line-row[data-anchor$=":' + CSS.escape(ref) + '"]'); if (row) { row.scrollIntoView({ block: "center" }); flash(row); return true; } }
+    for (const key of jump.casts) { const row = document.querySelector('.line-row[data-anchor^="line:' + CSS.escape(key) + ':"]'); if (row) { row.scrollIntoView({ block: "center" }); flash(row); return true; } }
+    return false;
   }
   async function applyDirectionToCast(key, direction) {
     const refs = (data.items || []).filter(i => i.cast === key).map(i => i.ref);
@@ -1075,7 +1098,7 @@
   function fixCard(key, p) {
     const c = data.cast[key] || {}, r = data.record[key] || {};
     const st = fixState(key, p);
-    const box = el("section", "fix-card" + (st.done ? " is-done" : ""));
+    const box = el("section", "fix-card" + (st.done ? " is-done" : "")); box.dataset.key = key;
     const head = el("div", "fix-head");
     head.append(el("b", "fix-name", displayName(key)));
     const badge = el("span", "chip" + (st.done ? " done" : ""), st.done ? "済み" : FIX_STATE[st.voice || st.pitch || "todo"] || "未着手");
@@ -1143,12 +1166,12 @@
       const its = (data.items || []).filter(i => i.cast === key);
       const regAt = Date.parse(r.registered || 0) || 0;
       const fresh = its.filter(i => Date.parse((data.spoken[i.ref] || {}).at || 0) > Math.max(regAt, Date.parse(p.createdAt || 0) || 0)).length;
-      const det = el("details", "fix-edit");
+      const det = el("details", "fix-edit fix-heard");
       det.open = st.voice === "decided" || st.voice === "done" || st.pitch === "done";
       det.append(el("summary", "", "作った台詞を聴く（" + its.length + "本" + (fresh ? "・うち" + fresh + "本は今の声で作り直し済み" : "") + "）"));
       for (const i of its) {
         const madeNow = Date.parse((data.spoken[i.ref] || {}).at || 0) > regAt;
-        const line = el("div", "fix-line");
+        const line = el("div", "fix-line"); line.dataset.ref = i.ref;
         line.append(el("b", "", sceneOf(i.ref) + "「" + i.text + "」" + (madeNow ? "" : "　※まだ前の声")));
         const row = el("div", "btns"); row.append(fixAudio("/voices/cards/" + encodeURIComponent(i.ref) + ".mp3"));
         const prev = (data.prevVoices || {})[i.ref];
@@ -1174,7 +1197,7 @@
     for (const [ref, d] of Object.entries(p.lines || {})) {
       const it = (data.items || []).find(x => x.ref === ref);
       const cur = data.directions[ref] || {};
-      const line = el("div", "fix-line" + (st.lines[ref] === "done" ? " is-done" : ""));
+      const line = el("div", "fix-line" + (st.lines[ref] === "done" ? " is-done" : "")); line.dataset.ref = ref;
       line.append(el("b", "", sceneOf(ref) + "「" + (it ? it.text : ref) + "」" + (st.lines[ref] === "done" ? "　済み" : "")));
       const text = el("input"); text.type = "text"; text.value = d.text !== undefined ? d.text : (cur.text || ""); text.placeholder = "読む文（空なら台本のまま）"; text.setAttribute("aria-label", "読む文");
       const dir = el("input"); dir.type = "text"; dir.value = d.direction !== undefined ? d.direction : (cur.direction || ""); dir.placeholder = "演技の方針"; dir.setAttribute("aria-label", "演技の方針");
