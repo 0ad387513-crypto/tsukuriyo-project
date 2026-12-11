@@ -1128,6 +1128,27 @@
       });
       const row = el("div", "btns"); row.append(make, el("span", "dir-note", "回数を1回使います（今ある候補は残ります）"));
       box.append(det, row);
+      // 別案（例：もう少し低い版）。それぞれ説明と見本の文を持ち、別々に候補を作れる
+      for (const alt of p.altVoices || []) {
+        const aspec = Object.assign({}, c.voice_spec || {}, alt.spec || {});
+        const altBox = el("div", "fix-line");
+        altBox.append(el("b", "", "別案：" + (alt.label || "")));
+        if (alt.reason) altBox.append(el("p", "fix-reason", alt.reason));
+        const adesc = el("textarea", "fix-desc"); adesc.rows = 5; adesc.value = alt.description || buildDescription(aspec); adesc.setAttribute("aria-label", displayName(key) + "の別案の声の説明（英語）");
+        const asample = el("textarea"); asample.rows = 2; asample.value = alt.design_text !== undefined ? alt.design_text : (v.design_text || ""); asample.setAttribute("aria-label", displayName(key) + "の別案の見本の文");
+        const adet = el("details", "fix-edit"); adet.append(el("summary", "", "別案の声の説明と見本の文を見る・直す"), el("span", "spec-label", "声の説明（英語）"), adesc, el("span", "spec-label", "見本の文"), asample);
+        const amake = el("button", "copy main", "この別案で候補を作る"); amake.type = "button";
+        amake.title = "声の追加・編集の回数を1回使います。今ある候補は残ります";
+        amake.addEventListener("click", async () => {
+          try {
+            await saveDescription(key, adesc.value, aspec.gender ? aspec : null, asample.value, Number(alt.pitch_shift ?? v.pitch_shift ?? 0));
+            await runCommand(`${TOOL} design --cast ${key} --keep`, displayName(key) + "の候補を作る（別案：" + (alt.label || "") + "）");
+          } catch (e) { toast(e.message); }
+        });
+        const arow = el("div", "btns"); arow.append(amake, el("span", "dir-note", "回数を1回使います"));
+        altBox.append(adet, arow);
+        box.append(altBox);
+      }
       // 提案のあとに作った候補を、その場で聴いて決める
       if ((st.fresh || []).length) {
         const list = el("div", "fix-cands");
