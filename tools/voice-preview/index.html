@@ -1088,10 +1088,12 @@
     out.lines = {};
     for (const ref of Object.keys(p.lines || {})) out.lines[ref] = after((data.spoken[ref] || {}).at) ? "done" : "todo";
     const all = [out.voice, out.pitch, ...Object.values(out.lines)].filter(Boolean);
-    out.done = all.length > 0 && all.every(s => s === "done");
+    // 作り直しが記録の上で済んだか（made）と、キジマが「完了」を押したか（done）は別。黒くするのは done だけ
+    out.made = all.length > 0 && all.every(s => s === "done");
+    out.done = !!p.done;
     return out;
   }
-  const FIX_STATE = { todo: "未着手", cands: "候補あり（まだ決めていない）", decided: "決定済み（台詞はまだ前の声）", done: "済み" };
+  const FIX_STATE = { todo: "未着手", cands: "候補あり（まだ決めていない）", decided: "決定済み（台詞はまだ前の声）", done: "作り直し済み（聴いて良ければ「完了にする」）" };
   const SCENE = { summon: "召喚時", attack: "攻撃時", death: "死亡時", use: "使用時", line: "掛け合い", reply: "掛け合いの返し" };
   const sceneOf = ref => SCENE[ref.split("-")[1]] || ref;
   function fixAudio(src) { const a = document.createElement("audio"); a.controls = true; a.preload = "none"; a.src = src + bust(); return a; }
@@ -1101,10 +1103,21 @@
     const box = el("section", "fix-card" + (st.done ? " is-done" : "")); box.dataset.key = key;
     const head = el("div", "fix-head");
     head.append(el("b", "fix-name", displayName(key)));
-    const badge = el("span", "chip" + (st.done ? " done" : ""), st.done ? "済み" : FIX_STATE[st.voice || st.pitch || "todo"] || "未着手");
+    const badge = el("span", "chip" + (st.done ? " done" : ""), st.done ? "完了" : FIX_STATE[st.voice || st.pitch || (st.made ? "done" : "todo")] || "未着手");
+    // 完了にする・取り消す（押したときだけ黒くなる）
+    const doneBtn = el("button", "copy small", st.done ? "完了を取り消す" : "完了にする"); doneBtn.type = "button";
+    doneBtn.addEventListener("click", async () => {
+      try {
+        const res = await fetch("/__dev/voice-proposal-done", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cast: key, done: !st.done }) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || !j.ok) throw new Error(j.message || "保存できませんでした");
+        p.done = j.done || undefined; p.doneAt = j.doneAt || undefined;
+        toast(j.done ? "完了にしました" : "完了を取り消しました"); rememberScroll(); await render(); restoreScroll();
+      } catch (e) { toast(e.message); }
+    });
     const open = el("button", "copy small", "このキャラを開く"); open.type = "button";
     open.addEventListener("click", () => setView(tribesOf(key)[0], key));
-    head.append(badge, open);
+    head.append(badge, open, doneBtn);
     box.append(head);
     for (const m of p.memos || []) box.append(el("p", "fix-memo", "メモ：「" + m.memo + "」" + (m.name ? "（" + m.name + "）" : "") + (m.target ? "\n" + m.target : "")));
     if (p.reason) box.append(el("p", "fix-reason", p.reason));
@@ -1218,8 +1231,8 @@
     for (const [ref, d] of Object.entries(p.lines || {})) {
       const it = (data.items || []).find(x => x.ref === ref);
       const cur = data.directions[ref] || {};
-      const line = el("div", "fix-line" + (st.lines[ref] === "done" ? " is-done" : "")); line.dataset.ref = ref;
-      line.append(el("b", "", sceneOf(ref) + "「" + (it ? it.text : ref) + "」" + (st.lines[ref] === "done" ? "　済み" : "")));
+      const line = el("div", "fix-line" + (st.done ? " is-done" : "")); line.dataset.ref = ref;
+      line.append(el("b", "", sceneOf(ref) + "「" + (it ? it.text : ref) + "」" + (st.lines[ref] === "done" ? "　作り直し済み" : "")));
       const text = el("input"); text.type = "text"; text.value = d.text !== undefined ? d.text : (cur.text || ""); text.placeholder = "読む文（空なら台本のまま）"; text.setAttribute("aria-label", "読む文");
       const dir = el("input"); dir.type = "text"; dir.value = d.direction !== undefined ? d.direction : (cur.direction || ""); dir.placeholder = "演技の方針"; dir.setAttribute("aria-label", "演技の方針");
       const tags = el("input"); tags.type = "text"; tags.value = d.tags !== undefined ? d.tags : (cur.tags || ""); tags.placeholder = "演技タグ（例：[crying]）"; tags.setAttribute("aria-label", "演技タグ");
