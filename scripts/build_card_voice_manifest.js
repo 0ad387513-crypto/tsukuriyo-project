@@ -61,7 +61,7 @@ function mixTogether(root) {
 /* 画面に出す台詞の文字。試聴室の「台詞を変える」で言い換えた台詞は、実際に読ませた文（card_voice_direction.json の text）に合わせる。
    読み方の指定「漢字（よみ）」のよみ、つなげて読む印、見えない区切り文字は表示から除く。全体がカッコ書き（効果音など）の台詞は台本のまま */
 // 読み方を合わせるために言い換えた書き方（左）は、台本がもとの書き方（右）なら表示では戻す
-const SPOKEN_SPELLINGS = [['チチウエ', '父上'], ['アニウエ', '兄上'], ['里', '郷']];
+const SPOKEN_SPELLINGS = [['チチウエ', '父上'], ['コイコイっ', 'こいこい'], ['アニウエ', '兄上'], ['里', '郷']];
 function displayText(scriptText, spoken) {
   const base = String(scriptText || '');
   if (!spoken || /^[（(].*[）)]$/.test(String(spoken).trim())) return base;
