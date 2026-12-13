@@ -12,14 +12,16 @@
     { id: "field-kinds", group: "カード", title: "フィールドカードの枠", path: "/tools/field-card-kind-preview/", kind: "ui", desc: "現在の本番の枠と以前採用したH案を並べて比較　マナの輪・神攻力・戦闘力の札と過去の案も確認できます",
       items: [{ selector: ".comparison-table tbody td", label: e => text(e.parentElement, ".row-title") + "：" + text(e.closest("table").querySelector("thead th:nth-child(" + (e.cellIndex + 1) + ")")) }],
       whole: { target: doc => "フィールドカードの枠：" + selectedOptions(doc).join("・") } },
-    { id: "voices", group: "ボイス・音", title: "ボイス", kind: "voice", desc: "試聴室と台本を1か所で。上のタブで切り替えます。",
-      tabs: ["voice", "voice-script"] },
+    { id: "voices", group: "ボイス・音", title: "ボイス", kind: "voice", desc: "試聴室・前の声との聞き比べ・台本を1か所で。上のタブで切り替えます。",
+      tabs: ["voice", "voice-compare", "voice-script"] },
     { id: "voice", inside: "voices", group: "ボイス・音", title: "試聴室", path: "/tools/voice-preview/", kind: "voice", desc: "キャラごとの声と、作った台詞を聴いて確認。カミのボイスも「カミ」のタブで、台詞と演技の方針を直して作り直せます。",
       memberHide: { text: /決める|作る|作り直|削除|保存|追加|狙って|切り出|これにする|登録|コピー|まとめて|反映|戻す/, selectors: ["details", ".runner", "#runner", "input[type=checkbox]"] },
       items: [
         { selector: ".line-row", label: e => { const cast = text(e.closest(".cast") || e, ".cast-name"); const info = text(e, "small:not(.orig):not(.heard)").split("｜"); const line = text(e, ".spoken"); return cast + "：" + (info[0] || "") + (info[1] ? "（" + info[1] + "）" : "") + (line ? "「" + line + "」" : ""); } }, // 台詞ごとに分かるよう、話す場面と台詞の文まで入れる（.orig は「台本の文」の欄なので使わない）
         { selector: ".cast-name", label: e => text(e) + "（声）" },
       ] },
+    { id: "voice-compare", inside: "voices", group: "ボイス・音", title: "前の声と聞き比べ", path: "/tools/voice-compare/", kind: "voice", desc: "作り直した声と前の声を、台詞ごとに聞き比べ。",
+      items: [{ selector: ".line", label: e => e.dataset.label }] },
     { id: "voice-script", inside: "voices", group: "ボイス・音", title: "台本", path: "/tools/voice-script/", kind: "voice", desc: "台詞と掛け合いの一覧。",
       memberHide: { text: /保存|削除|追加|書き出|反映/, selectors: [] },
       items: [{ selector: ".row", label: e => text(e, ".card") }] },
