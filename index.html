@@ -3599,6 +3599,7 @@
   .gs-tab.on { background: var(--gs-hi); color: #17110a; font-weight: 700; }
   .gs-later .gm-cpu-deck-panel { border: 0; background: rgba(255, 255, 255, .03); }
   .gm-cpu-deck-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .gm-cpu-deck-actions { display: flex; gap: 8px; }
   .gm-cpu-deck-title { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 16px; color: var(--gs-title); letter-spacing: .08em; }
   .gm-cpu-deck-title small { margin-left: 8px; font-family: inherit; font-size: 12px; color: var(--gs-sub); letter-spacing: 0; }
   /* 神託の儀のプロフィール：英字の見出し・注記・ピック方針の本文は置かず、効果の文字を大きく */
@@ -10726,7 +10727,7 @@
 
       <!-- ヘッダー -->
       <div class="sp-header">
-        <button class="back-to-top-btn" @click="goToTop">◀ トップ</button>
+        <button class="back-to-top-btn" @click="confirmGoToTop">◀ トップ</button>
         <h2>星紡ぎ戦</h2>
         <span v-if="sb.phase !== 'lobby'" class="sp-phase-badge">{{ shieldPhaseLabel }}</span>
         <button class="sp-close" @click="tryCloseShield" title="閉じる">✕</button>
@@ -13115,7 +13116,7 @@
 
     <div class="gm-modal" :class="{ 'cosmic-pick-panel': gs.view === 'draft', 'gs-lacquer': gs.view !== 'draft', 'gs-later': gs.view !== 'menu' && gs.view !== 'lobby' && gs.view !== 'draft', 'gs-moon': gs.view === 'menu' && gsMenuStep === 'cpu', 'gs-dual': gs.view === 'menu' && gsMenuStep === 'top' }">
       <div class="gm-header">
-        <button class="back-to-top-btn" @click="goToTop">◀ トップ</button>
+        <button class="back-to-top-btn" @click="confirmGoToTop">◀ トップ</button>
         <h2>
           創世決戦
         </h2>
@@ -13124,7 +13125,6 @@
                 class="gm-btn gm-btn-ghost gm-abort-btn" @click="gsAbortSession" title="この対戦を中止して終了します（全員が終了になります）">
           対戦を中止する
         </button>
-        <button class="gm-close" @click="closeGame">×</button>
       </div>
 
       <!-- ===== メニュー ===== -->
@@ -13609,7 +13609,10 @@
           <div v-if="gsCpuDeckViewSeat != null" class="gm-cpu-deck-panel">
             <div class="gm-cpu-deck-head">
               <span class="gm-cpu-deck-title">{{ gsCpuDeckViewName }}<small>{{ gsCpuDeckViewCards.length }}枚</small></span>
-              <button class="gm-btn gs-sub-btn" @click="gsPeekCpuDeck(gsCpuDeckViewSeat)">詳しく見る</button>
+              <span class="gm-cpu-deck-actions">
+                <button class="gm-btn gs-sub-btn" @click="gsPeekCpuDeck(gsCpuDeckViewSeat)">詳しく見る</button>
+                <button class="gm-btn gs-sub-btn" @click="_sfxPlay('cancel'); gsCpuDeckViewSeat = null">閉じる</button>
+              </span>
             </div>
             <div class="gm-deck-grid">
               <div v-if="gsCpuDeckViewKami" class="gm-deck-card gm-cpu-kami-card"
@@ -18435,6 +18438,13 @@ new Vue({
       this._sfxPlay('cancel');
       this.showMobileNotice = false;
       try { window.localStorage.setItem('tsukuriyo_mobileNoticeDismissed', '1'); } catch (e) { /* noop */ }
+    },
+    /* 対戦中の「◀ トップ」：押し間違えで対戦の画面を離れないよう、確かめてから戻る */
+    confirmGoToTop() {
+      const inGenesis = this.gameOpen && this.gs.view !== 'menu' && this.gs.view !== 'aborted';
+      const inShield = this.shieldOpen && this.sb.phase !== 'lobby';
+      if ((inGenesis || inShield) && !confirm('対戦の画面を離れて、トップへ戻りますか？')) return;
+      this.goToTop();
     },
     goToTop() {
       this._sfxPlay('cancel');
