@@ -761,7 +761,7 @@
     cursor: pointer; white-space: nowrap;
   }
   .deck-sort-item:hover { background: #2e3550; color: #fff; }
-  .deck-sort-item.selected { color: #fff; font-weight: 600; }
+  .deck-sort-item.selected { color: #e8c877; font-weight: 700; }
   .deck-sort-item .check { width: 14px; color: #5b8; font-size: 13px; flex-shrink: 0; }
   .deck-visible-count {
     color: #b8c2d8; font-size: 12px; font-weight: 700;
@@ -1761,7 +1761,9 @@
   .kami-dex-voice-text { font-size: 13px; line-height: 1.6; }
   .mi-voices { margin-top: 10px; }
   .mi-voices .kami-dex-voice-subtitle { margin-top: 0; }
-  .mi-voices > summary { cursor: pointer; color: #e8d28d; font-weight: 700; padding: 10px 0; }
+  .mi-voices > summary { cursor: pointer; color: #a8987a; font-weight: 700; padding: 10px 0; list-style: none; }
+  .mi-voices > summary::-webkit-details-marker { display: none; }
+  .mi-voices[open] > summary, .mi-voices > summary:hover { color: #e8d28d; }
   .mi-voices > summary:focus-visible { outline: 2px solid #9fc6ff; outline-offset: 3px; }
   .mi-voices > summary small { margin-left: 8px; font-weight: 400; color: #aab; }
   .card-detail-modal .modal-info { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; }
@@ -1805,6 +1807,7 @@
   .kami-dex-zoom-nav:hover { background: #3a3020; border-color: #e1c477; }
   .kami-dex-zoom-nav.prev { left: max(12px, calc(50% - min(680px, 78vw) / 2 - 90px)); }
   .kami-dex-zoom-nav.next { right: max(12px, calc(50% - min(680px, 78vw) / 2 - 90px)); }
+  .kami-dex-fold[aria-expanded="false"]:not(:hover) { color: #a8987a; }
   .kami-dex-fold { width: 100%; padding: 0; border: 0; background: none; color: #ecd895; font-size: 13px; font-weight: 900; letter-spacing: .08em; text-align: left; cursor: pointer; }
   .kami-dex-actions { margin-top: 16px; }
   .kami-dex-spoiler, .kami-dex-empty { max-width: 460px; margin: 40px auto; text-align: center; color: #fff2c8; font-size: 14px; font-weight: 800; line-height: 1.7; }
@@ -2420,11 +2423,8 @@
   /* 特徴：小さな枠を並べる（数に合わせて2列／3列） */
   .mode-detail-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.6vh, 16px); }
   .mode-detail-points.count-3 { grid-template-columns: 1fr; }
-  .mode-detail-point {
-    padding: clamp(10px, 1.4vh, 14px) 14px; border-radius: 10px;
-    background: rgba(20, 24, 36, .72); border: 1px solid #333b50; border-left: 3px solid #b58d49;
-  }
-  .mode-detail-point-name { display: block; margin-bottom: 4px; font-size: clamp(15px, 1vw, 18px); color: #fff; letter-spacing: .04em; }
+  .mode-detail-point { padding: clamp(8px, 1.2vh, 12px) 0 0; border-top: 1px solid rgba(201, 168, 98, .32); }
+  .mode-detail-point-name { display: block; margin-bottom: 4px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: clamp(15px, 1vw, 18px); color: #e8d6a6; letter-spacing: .06em; }
   .mode-detail-point p { margin: 0; font-size: clamp(13px, .9vw, 16px); line-height: 1.6; }
   .mode-detail-note { margin: 0; font-size: clamp(13px, .9vw, 15px); line-height: 1.6; color: #a9b1c2; }
   /* 開始ボタン：この画面の主操作。金色で、絵の下端にそろえる */
@@ -7798,28 +7798,33 @@
   .app.battle-v2 .result-actions button:last-child { background: linear-gradient(#d9b46a, #b8924a); border-color: #ecd59a; color: #1a1208; }
   .app.battle-v2 .result-actions button:last-child:hover { background: linear-gradient(#e6c37a, #c49c52); color: #120c05; }
 
-  /* ---------- カードの詳細の窓（対戦中に開いたとき）：黒漆の窓、明朝の名前、金の細線の札 ---------- */
-  .app.battle-v2 .modal-bg { background: rgba(6, 5, 4, .8); }
-  .app.battle-v2 .modal-card {
+  /* ---------- カードの詳細の窓（どの画面で開いても）：黒漆の窓、明朝の名前、金の細線の札 ---------- */
+  .app .modal-bg { background: rgba(6, 5, 4, .8); }
+  .app .modal-card {
     background: linear-gradient(180deg, #17130f, #0c0a08); border: 1px solid rgba(201, 168, 98, .6); border-radius: 6px;
     box-shadow: inset 0 0 0 5px #0c0a08, inset 0 0 0 6px rgba(201, 168, 98, .22), 0 24px 70px rgba(0, 0, 0, .85);
   }
-  .app.battle-v2 .modal-info { color: #ede3cc; }
-  .app.battle-v2 .modal-info .mi-no { color: #a99f8c; }
-  .app.battle-v2 .modal-info .mi-name { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-weight: 800; color: #f3e6c4; letter-spacing: .04em; }
-  .app.battle-v2 .modal-info .mi-tags span { background: #15110d; border: 1px solid rgba(201, 168, 98, .4); color: #e2d6bb; border-radius: 3px; }
-  .app.battle-v2 .modal-info .mi-stats { background: #120f0c; border: 1px solid rgba(201, 168, 98, .3); border-radius: 4px; }
-  .app.battle-v2 .modal-info .mi-stats div { color: #c9bfa9; }
-  .app.battle-v2 .modal-info .mi-stats div b { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; color: #fbf3e0; }
-  .app.battle-v2 .modal-info .mi-text { background: #120f0c; border: 1px solid rgba(201, 168, 98, .25); border-radius: 4px; color: #ede3cc; }
-  .app.battle-v2 .kami-section-label { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; color: #e2c47e; }
-  .app.battle-v2 .kami-skill-name { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; color: #f3e6c4; }
-  .app.battle-v2 .kami-skill-header { border-bottom-color: rgba(201, 168, 98, .3); }
-  .app.battle-v2 .kami-section-body { color: #ede3cc; }
-  .app.battle-v2 .modal-card .mi-actions button {
+  .app .modal-info { color: #ede3cc; }
+  .app .modal-info .mi-no { color: #a99f8c; }
+  .app .modal-info .mi-name { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-weight: 800; color: #f3e6c4; letter-spacing: .04em; }
+  .app .modal-info .mi-tags span { background: #15110d; border: 1px solid rgba(201, 168, 98, .4); color: #e2d6bb; border-radius: 3px; }
+  .app .modal-info .mi-stats { background: #120f0c; border: 1px solid rgba(201, 168, 98, .3); border-radius: 4px; }
+  .app .modal-info .mi-stats div { color: #c9bfa9; }
+  .app .modal-info .mi-stats div b { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; color: #fbf3e0; }
+  .app .modal-info .mi-text { background: #120f0c; border: 1px solid rgba(201, 168, 98, .25); border-radius: 4px; color: #ede3cc; }
+  .app .kami-section-label { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; color: #e2c47e; }
+  .app .kami-skill-name { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; color: #f3e6c4; }
+  .app .kami-skill-header { border-bottom-color: rgba(201, 168, 98, .3); }
+  .app .kami-section-body { color: #ede3cc; }
+  .app .modal-card .mi-actions button {
     font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-weight: 700; background: #1b1611; border: 1px solid rgba(201, 168, 98, .55); color: #f1e6cc; border-radius: 4px;
   }
-  .app.battle-v2 .modal-card .mi-actions button:hover { background: #2a2117; border-color: #d9b46a; color: #fff6e0; }
+  .app .modal-card .mi-actions button:hover { background: #2a2117; border-color: #d9b46a; color: #fff6e0; }
+  /* 決定のボタン（デッキに追加・カミに設定）は金地 */
+  .app .modal-card .mi-actions button.add { background: linear-gradient(#d9b46a, #b8924a); border-color: #ecd59a; color: #1a1208; }
+  .app .modal-card .mi-actions button.add:hover:not(:disabled) { background: linear-gradient(#e6c37a, #c49c52); color: #120c05; }
+  .app .modal-card .mi-actions button.add:disabled { background: #1b1611; border-color: rgba(201, 168, 98, .3); color: #7d7262; cursor: not-allowed; }
+  .app .modal-card .mi-actions button.add.chosen { background: #1b1611; border-color: #d9b46a; color: #e8c877; }
 
   /* ---------- 結果画面の構成（新配置）：箱をなくし、暗い画面の上に「勝利／敗北」の大きな2文字、勝者と敗者のカミ、勝者の台詞だけを置く。
      役割の札（WINNER など）・カミの名前・勝者の名前の重ね書きは出さない。数値のまとめとログは「対戦の記録」を押したときだけ ---------- */
@@ -8661,7 +8666,7 @@
          ガイドの2つはTOPの右下にあるので、ヘッダーの無い画面（ロビー・ピック等）だけで出す -->
     <button v-if="!appHeaderView" class="global-sound-btn howto-open-btn" @click.stop="openPlayManual" title="プレイガイド（説明書）"><span class="ui-icon ui-icon-play-guide" aria-hidden="true"></span></button>
     <button v-if="!appHeaderView" class="global-sound-btn howto-open-btn" @click.stop="openPickGuide" title="ピックガイド"><span class="ui-icon ui-icon-pick-guide" aria-hidden="true"></span></button>
-    <transition name="bgm-now-fade"><span v-if="bgmNowPlaying" :key="bgmNowPlaying.id" class="bgm-current-name" :title="bgmNowPlaying.name" role="status" aria-live="polite">♪ {{ bgmNowPlaying.name }}</span></transition>
+    <transition name="bgm-now-fade"><span v-if="bgmNowPlaying" :key="bgmNowPlaying.id" class="bgm-current-name" :title="bgmNowPlaying.name" role="status" aria-live="polite">{{ bgmNowPlaying.name }}</span></transition>
     <button class="global-sound-btn" :class="{ 'with-label': appHeaderView }" @click.stop="openSettings('sound')" title="設定" aria-label="設定を開く"><span class="ui-icon ui-icon-settings" aria-hidden="true"></span><span v-if="appHeaderView" class="global-sound-btn-label">設定</span></button>
     <div v-if="soundSettingsOpen" class="global-sound-popover" @click.stop>
       <div class="global-sound-row">
@@ -8883,7 +8888,7 @@
 
           <div v-if="kamiDexProfile" class="gs-kami-info-section kami-dex-profile">
             <div class="kami-dex-meta">
-              <span class="kami-dex-difficulty" :class="'lv' + kamiDexProfile.difficulty" :title="'難易度：' + kamiDexProfile.difficultyLabel">
+              <span class="kami-dex-difficulty" :class="'lv' + kamiDexProfile.difficulty">
                 <span class="kami-dex-meta-label">難易度</span>
                 <span class="kami-dex-stars" aria-hidden="true"><span v-for="n in 3" :key="'star' + n" :class="{ on: n <= kamiDexProfile.difficulty }">★</span></span>
                 <span>{{ kamiDexProfile.difficultyLabel }}</span>
@@ -8906,7 +8911,7 @@
           <div class="kami-dex-accordion">
           <div class="gs-kami-info-section">
             <button type="button" class="kami-dex-fold" :aria-expanded="kamiDexShowEffects ? 'true' : 'false'" @click="kamiDexShowEffects = !kamiDexShowEffects">
-              {{ kamiDexShowEffects ? '▼' : '▶' }} カミの効果（天力トリガー・神技・創世神技）
+              カミの効果（天力トリガー・神技・創世神技）
             </button>
             <div v-if="kamiDexShowEffects" class="kami-dex-effects">
             <div v-if="kamiDexKami.trigger" class="gs-kami-effect-row">
@@ -8928,7 +8933,7 @@
           <!-- 演出：ほかの項目と同じく、開くと神技・創世神技の演出を選んで再生できる -->
           <div class="gs-kami-info-section">
             <button type="button" class="kami-dex-fold" :aria-expanded="kamiDexShowSkills ? 'true' : 'false'" @click="kamiDexShowSkills = !kamiDexShowSkills">
-              {{ kamiDexShowSkills ? '▼' : '▶' }} 演出
+              演出
             </button>
             <div v-if="kamiDexShowSkills" class="kami-dex-skill-preview" role="group" aria-label="演出を見る">
               <button type="button" :disabled="kamiDexPreviewing" @click="kamiDexPreviewSkill(1)">神技</button>
@@ -8937,12 +8942,12 @@
           </div>
           <div class="gs-kami-info-section">
             <button type="button" class="kami-dex-fold" :aria-expanded="kamiDexShowVoices ? 'true' : 'false'" @click="kamiDexShowVoices = !kamiDexShowVoices">
-              {{ kamiDexShowVoices ? '▼' : '▶' }} ボイス<small v-if="!(voiceVolume > 0)" class="kami-dex-muted">（ボイスの音量が0のため再生されません）</small>
+              ボイス
             </button>
             <div v-if="kamiDexShowVoices" class="kami-dex-voices-open">
               <div class="kami-dex-voices">
                 <button v-for="row in kamiDexVoiceRows" :key="row.key" type="button" class="kami-dex-voice"
-                        :class="{ playing: kamiDexPlayingKey === row.key }" :disabled="!row.hasVoice" @click="kamiDexPlay(row.key)">
+                        :class="{ playing: kamiDexPlayingKey === row.key }" :disabled="!row.hasVoice || !(voiceVolume > 0)" @click="kamiDexPlay(row.key)">
                   <span class="kami-dex-voice-label">{{ row.hasVoice ? '▶' : '—' }} {{ row.label }}</span>
                   <span class="kami-dex-voice-text">「{{ row.text }}」</span>
                 </button>
@@ -8950,7 +8955,7 @@
               <div v-if="kamiDexWinRows.length" class="kami-dex-voice-subtitle">勝利のセリフ（相手のカミごと）</div>
               <div class="kami-dex-voices kami-dex-wins">
                 <button v-for="row in kamiDexWinRows" :key="row.key" type="button" class="kami-dex-voice"
-                        :class="{ playing: kamiDexPlayingKey === row.key }" :disabled="!row.hasVoice" @click="kamiDexPlay(row.key)">
+                        :class="{ playing: kamiDexPlayingKey === row.key }" :disabled="!row.hasVoice || !(voiceVolume > 0)" @click="kamiDexPlay(row.key)">
                   <span class="kami-dex-voice-label">{{ row.hasVoice ? '▶' : '—' }} {{ row.label }}</span>
                   <span class="kami-dex-voice-text">「{{ row.text }}」</span>
                 </button>
@@ -8960,11 +8965,11 @@
 
           <div class="gs-kami-info-section">
             <button type="button" class="kami-dex-fold" :aria-expanded="kamiDexShowChibis ? 'true' : 'false'" @click="kamiDexShowChibis = !kamiDexShowChibis">
-              {{ kamiDexShowChibis ? '▼' : '▶' }} ちびキャラ
+              ちびキャラ
             </button>
             <div v-if="kamiDexShowChibis" class="kami-dex-chibis">
               <button v-for="(chibi, i) in kamiDexChibis" :key="chibi.file" type="button" class="kami-dex-chibi"
-                      :title="chibi.label + '（押すと拡大）'" @click="kamiDexOpenZoom(i)">
+                      @click="kamiDexOpenZoom(i)">
                 <img :src="chibi.file" :alt="kamiDexKami.name + 'のちびキャラ（' + chibi.label + '）'" loading="lazy" draggable="false">
                 <span>{{ chibi.label }}</span>
               </button>
@@ -8978,7 +8983,7 @@
               <div class="kami-dex-voice-subtitle">エモート</div>
               <div class="kami-dex-chibis kami-dex-emotes">
                 <button v-for="(emote, i) in kamiDexEmotes" :key="emote.key" type="button" class="kami-dex-chibi"
-                        :title="emote.label + '（押すと拡大）'" @click="kamiDexOpenZoom(kamiDexChibis.length + i)">
+                        @click="kamiDexOpenZoom(kamiDexChibis.length + i)">
                   <span class="kami-dex-emote-img" :style="emote.style" role="img" :aria-label="kamiDexKami.name + 'のエモート（' + emote.label + '）'"></span>
                   <span>{{ emote.label }}</span>
                 </button>
@@ -9062,7 +9067,7 @@
     <!-- TOPと同じヘッダー：左に戻る、中央にモード名（ロゴの代わりに「今いる画面」を示す）、右端に共通の戦績・音量 -->
     <header class="top-header mode-detail-header">
       <button class="mode-detail-back" @click="modeDetailBack">◀ トップへ戻る</button>
-      <h1 class="mode-detail-title"><span class="mode-detail-title-ornament" aria-hidden="true"></span><span class="mode-detail-title-name">{{ modeDetailInfo.title }}</span><span v-if="modeDetailInfo.players" class="mode-detail-title-players">{{ modeDetailInfo.players }}</span><span class="mode-detail-title-ornament" aria-hidden="true"></span></h1>
+      <h1 class="mode-detail-title"><span class="mode-detail-title-name">{{ modeDetailInfo.title }}</span><span v-if="modeDetailInfo.players" class="mode-detail-title-players">{{ modeDetailInfo.players }}</span></h1>
     </header>
     <div class="mode-detail-panel">
       <div class="mode-detail-left">
@@ -9091,7 +9096,7 @@
         </div>
         </div>
         <p v-if="modeDetailView.note" class="mode-detail-note"><template v-for="(p, j) in modeDetailView.note"><span :key="'mdn' + j">{{ p }}</span><wbr :key="'mdnw' + j"></template></p>
-        <button class="mode-detail-start-btn" @click="modeDetailStart">{{ modeDetailInfo.startLabel }}<span class="mode-detail-start-arrow" aria-hidden="true">▶</span></button>
+        <button class="mode-detail-start-btn" @click="modeDetailStart">{{ modeDetailInfo.startLabel }}</button>
       </div>
     </div>
   </div>
@@ -9135,7 +9140,7 @@
            role="button"
            tabindex="0"
            aria-label="クリックして次の絵へ進む"
-           title="クリックして次の絵へ"
+          
            @click="genesisStoryStep(1)"
            @keydown.enter.prevent="genesisStoryStep(1)"
            @keydown.space.prevent="genesisStoryStep(1)">
@@ -10274,13 +10279,13 @@
         <!-- この画面は星紡ぎ戦・創世決戦のデッキ確認や理念構築戦のデッキ構築でも
              使い回しているが、名称は全て「カードリスト」で統一する。 -->
         <h1>カードリスト</h1>
-        <span class="total">全 {{ filteredCards.length }} 枚<span v-if="driveError" style="color:#fb7"> / Drive読込失敗</span></span>
-        <button class="glossary-open-btn" @click="_sfxPlay('decision'); glossaryModalOpen = true" title="キーワード集を開く">キーワード集</button>
+        <span class="total"><template v-if="filteredCards.length !== allCards.length + allKamiCards.length">{{ filteredCards.length }} 枚</template><span v-if="driveError" style="color:#fb7"> / Drive読込失敗</span></span>
+        <button class="glossary-open-btn" @click="_sfxPlay('decision'); glossaryModalOpen = true">キーワード集</button>
         <div class="spacer"></div>
         <!-- 表示モード切替：デッキの中身を見ながらでも多くのカードが一目で見えるよう、カードを小さく密に並べる表示に切り替える（従来の一覧表示・機能は変わらない） -->
         <button class="deck-sort-btn pool-dense-toggle-btn" @click="_sfxPlay('cancel'); togglePoolDenseView()"
                 :class="{ active: poolDenseView }"
-                :title="poolDenseView ? 'カードを元の大きさに戻す' : 'カードを小さくして、一度に多くのカードを並べる'">
+               >
           {{ poolDenseView ? '▦ カード表示を大きく' : '▦ カード表示を小さく' }}
         </button>
         <!-- カードプール ソート（右端） -->
@@ -10294,8 +10299,7 @@
                  class="deck-sort-item"
                  :class="{ selected: poolSortKey === opt.key }"
                  @click="poolSortKey = opt.key; poolSortOpen = false">
-              <span class="check">{{ poolSortKey === opt.key ? '✓' : '　' }}</span>
-              {{ opt.label }}
+                            {{ opt.label }}
             </div>
           </div>
         </div>
@@ -10372,14 +10376,8 @@
           <div v-if="card.isKami" class="card-qty kami-qty" @click.stop>
             <button class="qp" @click="setLeader(card)"
                     :class="{ 'active-leader': selectedKami && selectedKami.no === card.no }">
-              {{ selectedKami && selectedKami.no === card.no ? '✓ 選択中' : 'カミに設定' }}
+              {{ selectedKami && selectedKami.no === card.no ? '選択中' : 'カミに設定' }}
             </button>
-          </div>
-          <!-- 通常カード：- n + -->
-          <div v-else class="card-qty" @click.stop>
-            <button class="qm" @click="removeCard(card.no)" :disabled="deckCount(card.no) <= 0" title="1枚減らす">−</button>
-            <span class="n">{{ deckCount(card.no) }}</span>
-            <button class="qp" @click="addCard(card)" :disabled="!canAdd(card)" title="1枚増やす">＋</button>
           </div>
         </div>
       </div>
@@ -10408,7 +10406,7 @@
           <span class="count" :class="deckCountClass">カード {{ totalDeckCount }}</span>
           <button class="deck-toggle"
                   @click="_sfxPlay('cancel'); deckExpanded = !deckExpanded"
-                  :title="deckExpanded ? 'デッキパネルを縮小して通常表示に戻す' : 'デッキパネルを全画面に拡大表示'">
+                 >
             <svg v-if="!deckExpanded" class="dt-icon" viewBox="0 0 24 24" fill="none"
                  stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 3 21 3 21 9"></polyline>
@@ -10512,7 +10510,7 @@
         <div class="kami-slot-label">カミ</div>
         <!-- 未選択：クリックでカードリストに戻り、カミでフィルタ -->
         <div v-if="!selectedKami" class="kami-empty"
-             @click="openKamiFilter" title="カミを選択">
+             @click="openKamiFilter">
           <span>＋ カミを選択</span>
         </div>
         <!-- 選択済み -->
@@ -10543,12 +10541,12 @@
     <div class="deck-list" :class="{ dense: deckDenseView }" v-if="!deckExpanded">
       <div class="deck-section-label">
         <button v-if="!deckDenseView" class="deck-info-collapse-btn" @click.stop="_sfxPlay('cancel'); deckInfoCollapsed = !deckInfoCollapsed">
-          {{ deckInfoCollapsed ? '▼ マナカーブなどを表示' : '▲ マナカーブなどを隠す' }}
+          {{ deckInfoCollapsed ? 'マナカーブなどを表示' : 'マナカーブなどを隠す' }}
         </button>
         <div class="deck-section-right">
           <button class="deck-sort-btn deck-dense-toggle-btn" @click.stop="_sfxPlay('cancel'); toggleDeckDenseView()"
                   :class="{ active: deckDenseView }"
-                  :title="deckDenseView ? 'デッキ一覧の行の間隔を元に戻す' : 'デッキ一覧の行を詰めて、一度に多くのカードを並べる'">
+                 >
             {{ deckDenseView ? '▦ 一覧を広げる' : '▦ 一覧を詰める' }}
           </button>
           <div class="deck-sort-wrap">
@@ -10561,15 +10559,13 @@
                    class="deck-sort-item"
                    :class="{ selected: deckSortKey === opt.key }"
                    @click="deckSortKey = opt.key; deckSortOpen = false">
-                <span class="check">{{ deckSortKey === opt.key ? '✓' : '　' }}</span>
-                {{ opt.label }}
+                                {{ opt.label }}
               </div>
             </div>
           </div>
         </div>
       </div>
       <div class="empty" v-if="deckEntriesDisplay.length === 0 && deckEntriesGrouped.length > 0">検索結果なし</div>
-      <div class="empty" v-else-if="deckEntriesGrouped.length === 0">カード画像クリック または カード下の＋ボタンで追加<br>（右上の虫眼鏡で詳細を表示）</div>
       <div v-else>
         <div v-for="entry in deckEntriesDisplay" :key="(entry.returned?'r:':'a:') + fullName(entry.card)"
              class="deck-item"
@@ -10667,8 +10663,7 @@
                  class="deck-sort-item"
                  :class="{ selected: deckSortKey === opt.key }"
                  @click="deckSortKey = opt.key; deckSortOpen = false">
-              <span class="check">{{ deckSortKey === opt.key ? '✓' : '　' }}</span>
-              {{ opt.label }}
+                            {{ opt.label }}
             </div>
           </div>
         </div>
@@ -10856,7 +10851,7 @@
             <div class="gs-draft-turn" :class="{ mine: sbIsMyPickTurn }" role="status">{{ sbIsMyPickTurn ? 'パックを1つ選んでください' : '相手が選んでいます' }}</div>
             <div class="gs-draft-stats">
               <span class="gs-stat"><span class="gs-stat-label">取得</span><b>{{ sbMyPickedPacks.length }}</b><small>/{{ PACKS_PER_SIDE }}</small></span>
-              <span class="gs-stat" title="取得したカードの返還値の合計"><span class="gm-soul-icon" aria-hidden="true">★</span><span class="gs-stat-label">返還値</span><b>{{ sbMyReturnTotal }}</b></span>
+              <span class="gs-stat"><span class="gm-soul-icon" aria-hidden="true">★</span><span class="gs-stat-label">返還値</span><b>{{ sbMyReturnTotal }}</b></span>
             </div>
           </div>
 
@@ -11265,7 +11260,7 @@
       <span class="spacer"></span>
       <!-- SE/BGM音量設定：フローティング版だと降参ボタン等と重なるため、対戦画面ではヘッダー内に配置する -->
       <div class="battle-header-sound-wrap">
-        <transition name="bgm-now-fade"><span v-if="bgmNowPlaying" :key="bgmNowPlaying.id" class="bgm-current-name" :title="bgmNowPlaying.name" role="status" aria-live="polite">♪ {{ bgmNowPlaying.name }}</span></transition>
+        <transition name="bgm-now-fade"><span v-if="bgmNowPlaying" :key="bgmNowPlaying.id" class="bgm-current-name" :title="bgmNowPlaying.name" role="status" aria-live="polite">{{ bgmNowPlaying.name }}</span></transition>
         <div v-if="soundSettingsOpen" class="global-sound-popover battle-header-sound-popover" @click.stop>
           <div class="global-sound-row">
             <span class="global-sound-label">SE音量</span>
@@ -12409,7 +12404,7 @@
           <button v-for="c in battleNotice.cards" :key="'nc'+c.no"
                   class="notice-card-link"
                   @click="openPreview(c)"
-                  title="クリックでカード詳細を表示">
+                 >
             {{ fullName(c) }}
           </button>
         </div>
@@ -12437,7 +12432,7 @@
           <button v-for="c in battleConfirmModal.cards" :key="'bc'+c.no"
                   class="notice-card-link"
                   @click="openPreview(c)"
-                  title="クリックでカード詳細を表示">
+                 >
             {{ fullName(c) }}
           </button>
         </div>
@@ -12478,7 +12473,7 @@
       <div class="oracle-effect-card"
            :style="cardImageUrl(battleOracleEffect.card) ? { backgroundImage: 'url(' + cardImageUrl(battleOracleEffect.card) + ')' } : {}"
            @click="openPreview(battleOracleEffect.card)"
-           title="クリックで詳細を表示"></div>
+          ></div>
       <div class="oracle-effect-name">{{ fullName(battleOracleEffect.card) }}</div>
       <div class="oracle-effect-actions">
         <button class="oracle-effect-detail" @click="openPreview(battleOracleEffect.card)">カード詳細を見る</button>
@@ -12495,9 +12490,6 @@
               :style="{ left: ((i*61)%100) + '%', animationDelay: (battleResultPetalDelay + (i%7)*0.35) + 's', animationDuration: (3.2 + (i%5)*0.4) + 's' }"></span>
       </template>
       <div class="battle-result-panel" :class="battleView.result.outcome">
-        <span v-if="battleView.result.outcome === 'win'" class="victory-spark s1">✦</span>
-        <span v-if="battleView.result.outcome === 'win'" class="victory-spark s2">✦</span>
-        <span v-if="battleView.result.outcome === 'win'" class="victory-spark s3">✦</span>
         <div class="battle-result-title">
           <span v-for="(ch, i) in battleResultTitleChars" :key="'rch'+i" class="result-char"
                 :style="{ animationDelay: (i * 0.15) + 's' }">{{ ch }}</span>
@@ -12575,7 +12567,7 @@
           <div class="gs-draft-turn mine" role="status">1枚選んでください</div>
           <div class="gs-draft-stats">
             <span class="gs-stat"><span class="gs-stat-label">束</span><b>{{ tutorialPick.packIndex + 1 }}</b><small>/{{ tutorialPick.packs.length }}</small></span>
-            <span class="gs-stat tutorial-pick-soul" title="選んだカードの返還値の合計"><span class="gm-soul-icon" aria-hidden="true">★</span><span class="gs-stat-label">星魂の見込み</span><b>{{ tutorialPickSoul }}</b></span>
+            <span class="gs-stat tutorial-pick-soul"><span class="gm-soul-icon" aria-hidden="true">★</span><span class="gs-stat-label">星魂の見込み</span><b>{{ tutorialPickSoul }}</b></span>
           </div>
         </div>
         <div class="pick-layout gm-draft-layout">
@@ -13324,7 +13316,7 @@
             <span v-if="gsDraftPassOrder.length" class="gs-stat gs-pass-order"><span class="gs-stat-label">回す順番</span><template v-for="(s, i) in gsDraftPassOrder" :key="'pass' + s.seat"><span v-if="i" class="gs-pass-arrow" aria-hidden="true">→</span><b :class="{ me: s.me }">{{ s.name }}</b></template></span>
             <span class="gs-stat" :title="gsMyBundleLabel || null"><span class="gs-stat-label">束</span><b>{{ gsDraftSetNo }}</b><small>/{{ gsDraftSetCount }}</small></span>
             <span class="gs-stat"><span class="gs-stat-label">取得</span><b>{{ gsDraftRoundPicked }}</b><small>/{{ gsDraftTarget }}</small></span>
-            <span class="gs-stat" title="デッキのカードの返還値の合計"><span class="gm-soul-icon" aria-hidden="true">★</span><span class="gs-stat-label">返還値</span><b>{{ gsMyDraftDeckReturnTotal }}</b></span>
+            <span class="gs-stat"><span class="gm-soul-icon" aria-hidden="true">★</span><span class="gs-stat-label">返還値</span><b>{{ gsMyDraftDeckReturnTotal }}</b></span>
             <span v-if="gsPickTimerOn && !gsIPickedThisStep" class="gs-pick-timer" :class="{ warn: gsPickRemainingSec <= 10 }" role="timer">残り {{ Math.floor(gsPickRemainingSec / 60) }}:{{ String(gsPickRemainingSec % 60).padStart(2, '0') }}</span>
           </div>
           <button class="gm-btn gs-sub-btn" @click="gsPeekDeck" :disabled="gsMyDraftDeckCards.length === 0">デッキを確認</button>
@@ -13695,7 +13687,7 @@
       <div class="modal-info">
         <div class="mi-no">No.{{ String(parseInt(previewCard.no, 10) || 0).padStart(3, '0') }}</div>
         <div class="mi-name">{{ fullName(previewCard) }}</div>
-        <div v-if="tutorialPreviewFocus" class="tutorial-detail-guide" role="status">↓ 注目：{{ tutorialPreviewFocus.label }}<span>金色の目印が、今説明している箇所です</span></div>
+        <div v-if="tutorialPreviewFocus" class="tutorial-detail-guide" role="status">注目：{{ tutorialPreviewFocus.label }}</div>
         <div class="mi-stats" v-if="previewCard.category === 'レガシー'">
           <div v-if="previewCard.power !== ''">戦闘力<b>{{ previewCard.power }}</b></div>
           <div v-if="previewCard.attack !== ''">神攻力<b>{{ previewCard.attack }}</b></div>
@@ -13764,10 +13756,10 @@
         <!-- カードのボイス（対戦中は出さない。対戦で鳴るボイスと重ならないようにするため） -->
         <details v-if="appView !== 'battle' && previewVoiceRows.length" :key="'voices:' + previewCard.no" class="mi-voices"
                  @toggle="if (!$event.target.open) _previewVoiceStop()">
-          <summary>ボイス<small>（{{ previewVoiceRows.length }}項目）</small></summary>
+          <summary>ボイス</summary>
           <div class="kami-dex-voices">
             <button v-for="row in previewVoiceRows" :key="row.key" type="button" class="kami-dex-voice"
-                    :class="{ playing: previewVoicePlayingKey === row.key, 'mi-voice-wide': row.wide }" @click="previewVoicePlay(row)">
+                    :class="{ playing: previewVoicePlayingKey === row.key, 'mi-voice-wide': row.wide }" :disabled="!(voiceVolume > 0)" @click="previewVoicePlay(row)">
               <span class="kami-dex-voice-label">{{ previewVoicePlayingKey === row.key ? '■' : '▶' }} {{ row.label }}</span>
               <span v-for="(line, i) in row.lines" :key="i" class="kami-dex-voice-text">「{{ line }}」</span>
             </button>
@@ -13778,11 +13770,11 @@
           <template v-if="appView !== 'battle'">
             <button v-if="previewCard.isKami" class="add"
                     @click="setLeader(previewCard); closePreview()"
-                    :style="selectedKami && selectedKami.no === previewCard.no ? 'background:#3a6a3a' : ''">
-              {{ selectedKami && selectedKami.no === previewCard.no ? '✓ カミ選択中' : 'カミに設定' }}
+                    :class="{ chosen: selectedKami && selectedKami.no === previewCard.no }">
+              {{ selectedKami && selectedKami.no === previewCard.no ? 'カミに選択中' : 'カミに設定' }}
             </button>
             <button v-else class="add" @click="addCard(previewCard)" :disabled="!canAdd(previewCard)">
-              ＋ デッキに追加（{{ groupCount(previewCard) }}/{{ maxCopiesFor(previewCard) }}）
+              デッキに追加　{{ groupCount(previewCard) }}/{{ maxCopiesFor(previewCard) }}
             </button>
           </template>
           <button class="close" @click="closePreview(true)">{{ tutorial && tutorial.inspectOpening ? '効果を確認して閉じる' : '閉じる' }}</button>
