@@ -2327,3 +2327,12 @@
 - 「虫の触覚っぽい」との声で、ChatGPT で角を短く太く・後ろへ反る形・枝なし・節3本に描き直した design_assets/frame-dragon-horns-v5-short/frame-dragon-short-horns.png を採用。hornmake の手順で結びの枠の座標へ（上77・左右17）、色は従来どおり（scratch の dragonimport_v4.js）、横の結びは sideknots.js で外2つ・内1つに差し替え。KNOT_FRAME_TOP_EXTRA.dragon = 77。
 - 金の上辺：「同じ結びで面白くない」との声で、ChatGPT で左右の渦巻き＋中央の金の留め金（中央の下の輪なし）に描き直した design_assets/frame-gold-swirl-clasp-v1 を採用。ChatGPT に渡した元画像が左右に15pxずれた版だったので、上辺の差分だけを −15px ずらして今の金の枠（417×469）へ載せた（scratch の goldrank.js）。属性の色の留め金の案（claspcolor.js）は不採用。
 - npm test 347件成功。
+
+## Claude v1.15.617 (2026-12-14): 作り直したカードボイスの本番反映（ボイス関連のみ）
+- 依頼：直しのリスト15人がすべて完了（2026-12-13、キジマ確認済み）。台詞の文への指摘12件の完了は待たず、ボイスの変更だけを本番へ反映する
+- 作り方：本番の最新（origin/main v1.15.544）から作業フォルダー .voice-release（ブランチ claude/voice-release-20261214）を作り、手元（.release-worktree）からボイス関連のファイルだけを写した。手元・確認用の未コミット変更は持ち込んでいない
+- 対象：音声 61本（変更58・新規3：n065-summon-together-3・n139-use-together・n161-use-together）、voices/cards の manifest・heard・voices・spoken（新規）、tools/voice-script の台本など6ファイル、試聴室（tools/voice-preview/index.html・proposals.json）、scripts/build_card_voice_manifest.js（一部だけ同時に言う台詞を重ねた1本にする）、tests/card_voice.test.js、asset_hashes.js（ボイスの61件だけ変化）、docs/release-notes.json、version.js
+- 含めなかったもの：card_voice_readings.json の「九天→くてん」（未コミットのまま）、scripts/serve.js・scripts/generate_card_voices_elevenlabs.js（手元の道具）、聞き比べページ tools/voice-compare と tools/hub/pages.js のタブ（手元のみ）
+- 確認：manifest を作り直すと手元と一致。台本422台詞すべてに音声あり。貪食の童女の死亡時は台本「まだぁ……もっと食べたいよぉ！」が音声側に合っている。作り直した58台詞の旧音声は手元の voices/cards/_old/ に残っている（224本、削除していない）
+- 修正依頼ボード：直しのリスト15人のメモ18件と、強欲なる爪の竜人のメモ1件を review → done にそろえた
+- npm test 348件成功
