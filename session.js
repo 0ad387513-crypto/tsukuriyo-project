@@ -343,12 +343,14 @@ async function pickKami(code, seat, kamiNo) {
 /* 弐 選別の儀（4人ドラフト）                                            */
 /* ================================================================== */
 /* ラウンドごとの配分（更新ルール 2026-06）:
- *   R1: 10枚束 × 4人 × 3セット = 120枚 → 各自30枚（左隣へ渡す）
- *   R2: 10枚束 × 4人 × 1セット =  40枚 → 各自10枚（右隣へ渡す）
- *   R3:  5枚束 × 4人 × 1セット =  20枚 → 各自 5枚（左隣へ渡す）
+ *   R1: 10枚束 × 4人 × 3セット = 120枚 → 各自30枚
+ *   R2: 10枚束 × 4人 × 1セット =  40枚 → 各自10枚
+ *   R3:  5枚束 × 4人 × 1セット =  20枚 → 各自 5枚
  *
  * 進行方式（ブースタードラフト）:
- *   全員が現在のパックから1枚選び、残りを隣へ一斉に回す。
+ *   全員が現在のパックから1枚選び、残りを次の人へ一斉に回す。
+ *   回す順番は4人を一周する順（例 [4,2,1,3] は 4→2→1→3→4）で、束（セット）ごとに
+ *   ランダムに決める。直前の束と同じ順番にはしない（ラウンドをまたいでも同じ）。
  *   全員が選び終わった時点でパスが成立し、パックが空になるまで繰り返す。
  *   1セット完了で次セットを配り、全セット完了でそのラウンドのドラフト終了。
  */
@@ -377,13 +379,44 @@ function packCards(pack) {
   return fbArr(pack);
 }
 
-/** パックを隣へ回す（'L'=左隣 seat-1 / 'R'=右隣 seat+1）。束のメタ情報（origSeat/setIdx/round）は維持。 */
+/** 回す順番（4人を一周する並び）を、席1から始まる形にそろえる。正しくなければ null。
+ *  'L'（左隣 seat-1）・'R'（右隣 seat+1）は、この形以前のセッション用。 */
+function normalizeDraftCycle(dir) {
+  if (dir === 'L') return [1, 4, 3, 2];
+  if (dir === 'R') return [1, 2, 3, 4];
+  const list = Array.isArray(dir) ? dir : (dir && typeof dir === 'object' ? Object.values(dir) : null);
+  if (!list || list.length !== 4) return null;
+  const seats = list.map(Number);
+  if (seats.slice().sort().join(',') !== '1,2,3,4') return null;
+  const i = seats.indexOf(1);
+  return seats.slice(i).concat(seats.slice(0, i));
+}
+
+/** 4人を一周する順番の全6通り（席1から始まる形） */
+const DRAFT_CYCLES = [[1, 2, 3, 4], [1, 2, 4, 3], [1, 3, 2, 4], [1, 3, 4, 2], [1, 4, 2, 3], [1, 4, 3, 2]];
+
+/** 束ごとの回す順番を決める。直前（prev）と同じ順番は続けない。
+ *  見せ方を変えるため、並びの始まりの席もランダムにする（順番そのものは変わらない）。 */
+function pickDraftCycles(count, rng, prev) {
+  const out = [];
+  let last = normalizeDraftCycle(prev);
+  for (let n = 0; n < count; n++) {
+    const options = DRAFT_CYCLES.filter(c => !last || c.join(',') !== last.join(','));
+    const base = options[Math.floor(rng() * options.length) % options.length];
+    const start = Math.floor(rng() * 4) % 4;
+    out.push(base.slice(start).concat(base.slice(0, start)));
+    last = base;
+  }
+  return out;
+}
+
+/** パックを次の人へ回す。dir は回す順番（[4,2,1,3] なら 4→2→1→3→4）か 'L'／'R'。
+ *  束のメタ情報（origSeat/setIdx/round）は維持。 */
 function rotatePacks(packs, dir) {
+  const cycle = normalizeDraftCycle(dir) || [1, 4, 3, 2];
   const out = {};
-  for (let s = 1; s <= 4; s++) {
-    const target = dir === 'L' ? (s === 1 ? 4 : s - 1)
-                               : (s === 4 ? 1 : s + 1);
-    out[target] = packs[s];          // 束オブジェクトごと移動（origSeat等を維持）
+  for (let i = 0; i < 4; i++) {
+    out[cycle[(i + 1) % 4]] = packs[cycle[i]];   // 束オブジェクトごと移動（origSeat等を維持）
   }
   return out;
 }
@@ -427,16 +460,19 @@ async function startDraft(code, round, roundCardNos) {
     if (s.draft && s.draft.round === round && !s.draft.done) return s; // 開始済み
     const seed = s.seed || Math.floor(Math.random() * 1e9);
     const sets = dealDraftSets(roundCardNos, seed, round);
-    // Every pack set randomly chooses clockwise or counter-clockwise passing.
-    // Store the result so all clients use the exact same circulation order.
+    // 束ごとに回す順番をランダムに決め、全員が同じ順番で回せるよう保存する。
+    // 直前の束（前のラウンドの最後の束を含む）と同じ順番は続けない。
     const directionRng = mulberry32(((seed | 0) + round * 7919) | 0);
-    const directions = sets.map(() => directionRng() < 0.5 ? 'L' : 'R');
+    const prevDraft = s.draft || null;
+    const prevCycle = prevDraft ? (prevDraft.cycle || prevDraft.direction || null) : null;
+    const directions = pickDraftCycles(sets.length, directionRng, prevCycle);
     s.seed  = seed;
     s.draft = {
       round,
       numSets:   cfg.numSets,
       bundleSize: cfg.bundleSize,
       direction: directions[0] || cfg.direction,
+      cycle:     directions[0] || cfg.direction,
       directions,
       setIndex:  0,
       step:      0,
@@ -491,7 +527,7 @@ async function draftPick(code, seat, cardNo) {
           remaining[n] = cardsArr;                        // 旧フォーマット fallback
         }
       }
-      d.packs = rotatePacks(remaining, d.direction);
+      d.packs = rotatePacks(remaining, d.cycle || d.direction);
       d.picks = {};
       d.step  = (d.step || 0) + 1;
 
@@ -501,6 +537,7 @@ async function draftPick(code, seat, cardNo) {
           d.setIndex += 1;
           d.packs = fbArr(d.sets)[d.setIndex];            // 次セットを配る
           d.direction = fbArr(d.directions)[d.setIndex] || (DRAFT_ROUND_CONFIG[d.round] && DRAFT_ROUND_CONFIG[d.round].direction) || 'L';
+          d.cycle = d.direction;
           d.step  = 0;
         } else {
           if (Number(d.round) === 3) {
@@ -865,6 +902,7 @@ if (typeof module !== "undefined") {
     dealKamiOffer, pickKami, subscribeSession, subscribePrivateGameSeat,
     dealKamiCandidatesFor, pickedKamiNos, allSeatsFilled, allSeatsReady,
     startDraft, draftPick, dealDraftSets, rotatePacks, draftRoundTarget,
+    normalizeDraftCycle, pickDraftCycles, DRAFT_CYCLES,
     DRAFT_ROUND_CONFIG, SESSION_TTL_MS,
     startDeepen, deepenReflect, deepenFusion, deepenBloomDraw, deepenBloomPick,
     draftFreeReturn, draftFreeReturnUndo, draftFreeReturnDone, draftFreeReturnLimit,
