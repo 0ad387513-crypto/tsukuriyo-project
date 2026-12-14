@@ -3502,6 +3502,10 @@
   .gs-stat b { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 20px; color: var(--gs-title); line-height: 1; }
   .gs-stat small { font-size: 12px; color: var(--gs-sub); }
   .gs-stat .gm-soul-icon { align-self: center; }
+  /* 選別の儀の回す順番：自分（金）から、束を渡す先の順に並べる */
+  .gs-pass-order b { font-size: 15px; color: var(--gs-text); }
+  .gs-pass-order b.me { color: var(--gs-title); }
+  .gs-pass-order .gs-pass-arrow { color: var(--gs-sub); }
   .gs-stat-lg b { font-size: 28px; }
   .gs-info-note { font-size: 13px; color: var(--gs-sub); }
   .gs-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gs-sub); }
@@ -13317,6 +13321,7 @@
             <template v-else>ほかのプレイヤーを待っています　{{ gsDraftPickedCount }}/4</template>
           </div>
           <div class="gs-draft-stats">
+            <span v-if="gsDraftPassOrder.length" class="gs-stat gs-pass-order"><span class="gs-stat-label">回す順番</span><template v-for="(s, i) in gsDraftPassOrder" :key="'pass' + s.seat"><span v-if="i" class="gs-pass-arrow" aria-hidden="true">→</span><b :class="{ me: s.me }">{{ s.name }}</b></template></span>
             <span class="gs-stat" :title="gsMyBundleLabel || null"><span class="gs-stat-label">束</span><b>{{ gsDraftSetNo }}</b><small>/{{ gsDraftSetCount }}</small></span>
             <span class="gs-stat"><span class="gs-stat-label">取得</span><b>{{ gsDraftRoundPicked }}</b><small>/{{ gsDraftTarget }}</small></span>
             <span class="gs-stat" title="デッキのカードの返還値の合計"><span class="gm-soul-icon" aria-hidden="true">★</span><span class="gs-stat-label">返還値</span><b>{{ gsMyDraftDeckReturnTotal }}</b></span>
@@ -17695,6 +17700,18 @@ new Vue({
 
     /* ===== 選別の儀（ドラフト） ===== */
     gsDraft() { return (this.gs.data && this.gs.data.draft) || null; },
+    /* 選別の儀：今の束を回す順番（自分から始めて、束を渡す先の順に並べる） */
+    gsDraftPassOrder() {
+      const d = this.gsDraft;
+      if (!d || typeof normalizeDraftCycle !== 'function') return [];
+      const cycle = normalizeDraftCycle(d.cycle || d.direction);
+      if (!cycle) return [];
+      const me = Number(this.gs.seat);
+      const i = cycle.indexOf(me);
+      const order = i >= 0 ? cycle.slice(i).concat(cycle.slice(0, i)) : cycle;
+      // 左の一覧（P1〜P4）と見比べられるよう、席の番号で出す
+      return order.map(n => ({ seat: n, me: n === me, name: n === me ? 'あなた' : 'P' + n }));
+    },
     gsDraftRound() { return this.gsDraft ? this.gsDraft.round : null; },
     gsDraftTarget() {
       const d = this.gsDraft;
