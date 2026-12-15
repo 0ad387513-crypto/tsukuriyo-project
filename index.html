@@ -3776,13 +3776,12 @@
   }
   @keyframes kamiDivinePulseKf { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
   @keyframes kamiOrochiPulseKf { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
-  /* 神託の儀の候補：一枚絵と、肩書き・名前・滅びの理由 */
+  /* 神託の儀の候補：一枚絵と、肩書き・名前 */
   .gm-offer .gm-kami-card { width: min(276px, calc((100% - 60px) / 3), calc((100vh - 400px) / 1.4)); min-width: 168px; }
   .gm-kami-illust { background-size: cover; background-position: center top; }
-  .gm-kami-caption { padding: 10px 14px 14px; text-align: center; }
-  .gm-kami-title { font-size: 11.5px; letter-spacing: .08em; color: var(--gs-sub, #a99f8c); }
-  .gm-kami-card .gm-kami-caption .gm-kami-name { padding: 2px 0 8px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 21px; letter-spacing: .14em; color: var(--gs-title, #f2d894); }
-  .gm-kami-cause { min-height: 3.2em; font-size: 12.5px; line-height: 1.6; color: var(--gs-text, #eadfca); }
+  .gm-kami-caption { padding: 12px 10px 16px; text-align: center; }
+  .gm-kami-title { font-size: 13px; letter-spacing: .1em; color: var(--gs-sub, #a99f8c); }
+  .gm-kami-card .gm-kami-caption .gm-kami-name { padding: 4px 0 0; overflow: visible; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: clamp(22px, 2.1vw, 32px); font-weight: 700; line-height: 1.25; letter-spacing: .12em; color: var(--gs-title, #f2d894); text-shadow: 0 0 12px rgba(242, 216, 148, .35), 0 2px 2px rgba(0, 0, 0, .6); }
   .gm-kami-name {
     padding: 8px 8px; font-size: clamp(10px,1.2vw,13px); color: #eee; text-align: center;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -13307,13 +13306,12 @@
                :class="card.type === 'ヤマタノオロチ' ? 'kami-orochi-aura' : 'kami-divine-glow'"
                @mouseenter="showCardHover(card, $event)" @mouseleave="hideCardHover"
                @click="gsOpenKamiInfo(card)" tabindex="0" @keydown.enter.prevent="gsOpenKamiInfo(card)">
-            <!-- 候補は一枚絵で大きく見せ、名前の下にそのカミが見た滅びの理由を添える（効果はマウスを乗せると出るカードで見る） -->
+            <!-- 候補は一枚絵で大きく見せ、肩書きと名前だけを添える（効果はマウスを乗せると出るカードで見る） -->
             <div class="gm-kami-img gm-kami-illust"
                  :style="(kamiSelectionIllustrationUrl(card) || cardImageUrl(card)) ? { backgroundImage: 'url(' + (kamiSelectionIllustrationUrl(card) || cardImageUrl(card)) + ')' } : {}"></div>
             <div class="gm-kami-caption">
               <div v-if="fullName(card).includes('・')" class="gm-kami-title">{{ fullName(card).split('・')[0] }}</div>
               <div class="gm-kami-name">{{ gsKamiGuide(card).name }}</div>
-              <div class="gm-kami-cause">{{ gsKamiGuide(card).cause }}</div>
             </div>
           </div>
         </div>
@@ -13949,6 +13947,14 @@
  * [16]サブ種別, [17]ふりがなY, [18]S列
  */
 const API_KEY = "AIzaSyDoQxHEQ_DHxYSOTd6lgiy6eBbscZR3ynw";
+// 表計算シートの文の後始末：行区切り（U+2028/U+2029）は書体によって「LSEP」の四角に見えるので、ふつうの改行にそろえ、
+// 目に見えない文字（ゼロ幅スペースなど）と、行の終わりに残った半角の空白を取り除く
+function cleanSheetText(value) {
+  return String(value || '')
+    .replace(/[\u200B-\u200D\uFEFF\u00AD\u200E\u200F]/g, '')
+    .replace(/[\u2028\u2029][^\S\n]*\n?/g, '\n')
+    .replace(/[ \t]+(?=\n|$)/g, '');
+}
 const SHEET_ID = "1935vem2bREK2d4RNzgO6r4OvNsTsFYo2vgB8aB7AxTo";
 const SHEET_RANGE = "カード設定!A2:U1000"; // T列:背景Y位置 / U列:ぼかしフラグ
 // 親フォルダ「カード画像」（公開設定済み）。中の各サブフォルダを
@@ -35677,16 +35683,16 @@ new Vue({
           if (!r || !r[0] || !r[2]) continue;
           list.push({
             no: String(r[0]),
-            nickname: (r[1] || "").replace(/[​-‍﻿­‎‏]/g, ""),
-            name: (r[2] || "").replace(/[​-‍﻿­‎‏]/g, ""),
+            nickname: cleanSheetText(r[1]),
+            name: cleanSheetText(r[2]),
             type: r[3] || "",          // 種別（アマテラス等）
-            trigger: (r[4] || "").replace(/[​-‍﻿­‎‏]/g, ""),
-            skill1name: r[5] || "",
+            trigger: cleanSheetText(r[4]),
+            skill1name: cleanSheetText(r[5]),
             skill1cost: r[6] || "",
-            skill1effect: (r[7] || "").replace(/[​-‍﻿­‎‏]/g, ""),
-            skill2name: r[8] || "",
+            skill1effect: cleanSheetText(r[7]),
+            skill2name: cleanSheetText(r[8]),
             skill2cost: r[9] || "",
-            skill2effect: (r[10] || "").replace(/[​-‍﻿­‎‏]/g, ""),
+            skill2effect: cleanSheetText(r[10]),
             category: "カミ",
             color: "",
             cost: "",
@@ -35915,8 +35921,8 @@ new Vue({
           const isToken = category === "トークン" || /^銀/.test(subType) || color === "無";
           list.push({
             no: String(r[0]),
-            nickname: (r[1] || "").replace(/[​-‍﻿­‎‏]/g, ""),
-            name: (r[2] || "").replace(/[​-‍﻿­‎‏]/g, ""),
+            nickname: cleanSheetText(r[1]),
+            name: cleanSheetText(r[2]),
             furigana: r[3] || "",
             cost: Number(r[4]) || 0,
             round: r[5] || "",
@@ -35926,8 +35932,8 @@ new Vue({
             return: r[9] || "",
             attack: r[10] || "",
             power: r[11] || "",
-            text: (r[12] || "").replace(/[​-‍﻿­‎‏]/g, ""),
-            flavor: (r[13] || "").replace(/[​-‍﻿­‎‏]/g, ""),
+            text: cleanSheetText(r[12]),
+            flavor: cleanSheetText(r[13]),
             subType: subType,
             isToken: isToken,
             bgY: r[19] !== undefined && r[19] !== "" ? Number(r[19]) : null, // T列：デッキ背景Y位置（%）
