@@ -3503,6 +3503,8 @@
   .gs-stat small { font-size: 12px; color: var(--gs-sub); }
   .gs-stat .gm-soul-icon { align-self: center; }
   /* 選別の儀の回す順番：自分（金）から、束を渡す先の順に並べる */
+  .gs-stat-preview { margin-left: 6px; color: var(--gs-hi, #e2c47e); font-variant-numeric: tabular-nums; animation: gs-stat-preview-in .18s ease-out both; }
+  @keyframes gs-stat-preview-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
   .gs-pass-order b { font-size: 15px; color: var(--gs-text); }
   .gs-pass-order b.me { color: var(--gs-title); }
   .gs-pass-order .gs-pass-arrow { color: var(--gs-sub); }
@@ -13367,7 +13369,7 @@
             <span v-if="gsDraftPassOrder.length" class="gs-stat gs-pass-order"><span class="gs-stat-label">回す順番</span><template v-for="(s, i) in gsDraftPassOrder" :key="'pass' + s.seat"><span v-if="i" class="gs-pass-arrow" aria-hidden="true">→</span><b :class="{ me: s.me }">{{ s.name }}</b></template></span>
             <span class="gs-stat" :title="gsMyBundleLabel || null"><span class="gs-stat-label">束</span><b>{{ gsDraftSetNo }}</b><small>/{{ gsDraftSetCount }}</small></span>
             <span class="gs-stat"><span class="gs-stat-label">取得</span><b>{{ gsDraftRoundPicked }}</b><small>/{{ gsDraftTarget }}</small></span>
-            <span class="gs-stat"><span class="gm-soul-icon" aria-hidden="true">★</span><span class="gs-stat-label">返還値</span><b>{{ gsMyDraftDeckReturnTotal }}</b></span>
+            <span class="gs-stat"><span class="gm-soul-icon" aria-hidden="true">★</span><span class="gs-stat-label">返還値</span><b>{{ gsMyDraftDeckReturnTotal }}</b><span v-if="gsDraftHoverReturn != null" class="gs-stat-preview" :key="'rp' + gsDraftHoverReturn">＋{{ gsDraftHoverReturn }}</span></span>
             <span v-if="gsPickTimerOn && !gsIPickedThisStep" class="gs-pick-timer" :class="{ warn: gsPickRemainingSec <= 10 }" role="timer">残り {{ Math.floor(gsPickRemainingSec / 60) }}:{{ String(gsPickRemainingSec % 60).padStart(2, '0') }}</span>
           </div>
           <button class="gm-btn gs-sub-btn" @click="gsPeekDeck" :disabled="gsMyDraftDeckCards.length === 0">デッキを確認</button>
@@ -13396,7 +13398,7 @@
           <div v-if="pickImagesLoading" class="pick-images-loading" role="status"><img v-if="pickLoadingScene" class="pick-loading-kami" :src="pickLoadingScene.image" alt="" decoding="async"><div class="pick-loading-copy"><div><span class="asset-loading-spinner" aria-hidden="true"></span>カードを読み込み中…</div><div v-if="pickLoadingScene" class="pick-loading-hint">ヒント：{{ pickLoadingScene.hint }}</div></div></div>
           <div v-for="(card, i) in gsMyPackCards" :key="i" class="gm-pack-card"
                :class="['kind-' + cardPickKind(card).key, { 'pick-assist-recommended': gsDraftRecommendedCardNos.includes(String(card.no)), 'pick-assist-not-recommended': gsDraftNotRecommendedCardNos.includes(String(card.no)) }]"
-               @mouseenter="showCardHover(card, $event)" @mouseleave="hideCardHover"
+               @mouseenter="showCardHover(card, $event); gsDraftHoverCard = card" @mouseleave="hideCardHover(); gsDraftHoverCard = null"
                @click="gsDraftPick(card)">
             <div v-if="gsDraftRecommendedCardNos.includes(String(card.no))" class="pick-assist-recommend-overlay">
               <span class="pick-mark pick-mark-rec" role="img" aria-label="おすすめ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h3.6V9.6H2V21zM22 10.6c0-1.1-.9-2-2-2h-6.1l.9-4.4.03-.3c0-.42-.17-.8-.44-1.07L13.3 1.8 7.4 7.7c-.33.33-.53.79-.53 1.29V19c0 1.1.9 2 2 2h8.6c.83 0 1.54-.5 1.84-1.22l2.97-6.95c.09-.23.14-.47.14-.73v-1.5z"/></svg></span>
@@ -16156,6 +16158,7 @@ new Vue({
     gsMatchToken: null,
     gsDeepenAction: null,     // 深化の刻で選択中のアクション: null(=メニュー) | 'reflect' | 'fusion' | 'bloom'
     gsCpuDeckViewSeat: null,  // 終戦画面で表示中の他プレイヤー（CPU・人間問わず）デッキの席番号（null=非表示）
+    gsDraftHoverCard: null, // 選別の儀でマウスを乗せているカード（取ったら増える返還値を上の帯に出す）
     gsScoringRevealStage: null, // 終戦画面の演出ステージ：null(通常/結果表を表示) | 'announce'(黒背景「今回の勝者は…」) | 'kami'(優勝者のカミアップ)
   },
   computed: {
@@ -17779,6 +17782,13 @@ new Vue({
     gsDraftSetCount() {
       const d = this.gsDraft;
       return d ? d.numSets : 0;
+    },
+    // マウスを乗せているカードを取ったときに増える返還値（束が入れ替わったら消す）
+    gsDraftHoverReturn() {
+      const card = this.gsDraftHoverCard;
+      if (!card || this.gsIPickedThisStep || !(this.gsMyPackCards || []).includes(card)) return null;
+      const v = this.gsDraftCardReturnValue(card);
+      return Number.isFinite(Number(v)) ? Number(v) : null;
     },
     gsMyPackCards() {
       const d = this.gsDraft;
