@@ -3767,6 +3767,13 @@
   }
   @keyframes kamiDivinePulseKf { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
   @keyframes kamiOrochiPulseKf { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+  /* 神託の儀の候補：一枚絵と、肩書き・名前・滅びの理由 */
+  .gm-offer .gm-kami-card { width: min(276px, calc((100% - 60px) / 3), calc((100vh - 400px) / 1.4)); min-width: 168px; }
+  .gm-kami-illust { background-size: cover; background-position: center top; }
+  .gm-kami-caption { padding: 10px 14px 14px; text-align: center; }
+  .gm-kami-title { font-size: 11.5px; letter-spacing: .08em; color: var(--gs-sub, #a99f8c); }
+  .gm-kami-card .gm-kami-caption .gm-kami-name { padding: 2px 0 8px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 21px; letter-spacing: .14em; color: var(--gs-title, #f2d894); }
+  .gm-kami-cause { min-height: 3.2em; font-size: 12.5px; line-height: 1.6; color: var(--gs-text, #eadfca); }
   .gm-kami-name {
     padding: 8px 8px; font-size: clamp(10px,1.2vw,13px); color: #eee; text-align: center;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -13291,9 +13298,14 @@
                :class="card.type === 'ヤマタノオロチ' ? 'kami-orochi-aura' : 'kami-divine-glow'"
                @mouseenter="showCardHover(card, $event)" @mouseleave="hideCardHover"
                @click="gsOpenKamiInfo(card)" tabindex="0" @keydown.enter.prevent="gsOpenKamiInfo(card)">
-            <div class="gm-kami-img"
-                 :style="cardImageUrl(card) ? { backgroundImage: 'url(' + cardImageUrl(card) + ')' } : {}"></div>
-            <div class="gm-kami-name">{{ fullName(card) }}</div>
+            <!-- 候補は一枚絵で大きく見せ、名前の下にそのカミが見た滅びの理由を添える（効果はマウスを乗せると出るカードで見る） -->
+            <div class="gm-kami-img gm-kami-illust"
+                 :style="(kamiSelectionIllustrationUrl(card) || cardImageUrl(card)) ? { backgroundImage: 'url(' + (kamiSelectionIllustrationUrl(card) || cardImageUrl(card)) + ')' } : {}"></div>
+            <div class="gm-kami-caption">
+              <div v-if="fullName(card).includes('・')" class="gm-kami-title">{{ fullName(card).split('・')[0] }}</div>
+              <div class="gm-kami-name">{{ gsKamiGuide(card).name }}</div>
+              <div class="gm-kami-cause">{{ gsKamiGuide(card).cause }}</div>
+            </div>
           </div>
         </div>
 
