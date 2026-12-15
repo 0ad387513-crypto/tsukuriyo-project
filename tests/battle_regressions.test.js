@@ -59,14 +59,20 @@ test('終戦順位は1勝10点を返還値に加算して勝者を決める', ()
   }
   const app = { gs: { data, seat: 1 }, seatWinCount: method('seatWinCount', sessionRules),
     seatReturn: seat => ({ deck: seat === 1 ? 10 : 20, converted: 0 }),
-    seatKamiCard: () => null, fullName: () => '' };
+    seatKamiCard: () => null, fullName: () => '', gsResultChibiUrl: () => '' };
   const rows = method('gsScoreRows').call(app);
   assert.equal(rows[0].seat, 1);
   assert.equal(rows[0].wins, 3);
   assert.equal(rows[0].winPoints, 30);
   assert.equal(rows[0].total, 40);
+  // 最終結果はCPUも含めた4人を順位で並べ、1位は喜び・最下位は悔しがる・その間はまずまずの表情にする
   data.seats[4].isCpu = true;
-  assert.equal(method('gsScoreRows').call(app).some(row => row.seat === 4), false);
+  const withCpu = method('gsScoreRows').call(app);
+  assert.equal(withCpu.length, 4);
+  assert.equal(withCpu.find(row => row.seat === 4).isCpu, true);
+  assert.equal(withCpu[0].mood, 'joy');
+  assert.equal(withCpu[withCpu.length - 1].mood, withCpu[withCpu.length - 1].rank === 1 ? 'joy' : 'sad');
+  assert.ok(withCpu.slice(1, -1).every(row => row.mood === 'meh' || row.rank === 1 || row.rank === withCpu[withCpu.length - 1].rank));
 });
 
 test('セッションのNode用エクスポートにも廃止済みの定数が残らない', () => {

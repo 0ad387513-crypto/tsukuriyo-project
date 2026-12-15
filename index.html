@@ -3564,6 +3564,45 @@
   .gs-later .gm-score-table .c-ret { color: #86cfc8; }
   .gs-later .gm-score-table th.c-total, .gs-later .gm-score-table td.c-total b { color: #f0d38a; }
   .gs-later .gm-score-table td.c-total { background: rgba(240, 211, 138, .06); }
+  /* 最終結果：4人を順位で並べ、星魂の内訳（勝利・デッキ・返還）を1本の棒の色で見せる */
+  .gm-scoring .c-win { color: #ec9d7e; }
+  .gm-scoring .c-deck { color: #c3a6ec; }
+  .gm-scoring .c-ret { color: #86cfc8; }
+  .gm-score-formula { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; font-size: 13px; }
+  .gm-score-formula span { display: inline-flex; align-items: center; gap: 6px; }
+  .gm-score-formula span i { width: 12px; height: 12px; border-radius: 2px; background: currentColor; align-self: center; }
+  .gm-score-formula small { margin-left: 2px; font-size: 11px; color: var(--gs-sub); }
+  .gm-score-formula b { font-weight: 400; color: var(--gs-faint); }
+  .gm-score-formula .c-total { color: var(--gs-title); font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 15px; letter-spacing: .08em; }
+  .gm-score-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid rgba(var(--gs-rgb), .28); }
+  .gm-score-row { display: grid; grid-template-columns: 28px 64px minmax(112px, 172px) minmax(0, 1fr) auto 52px; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid rgba(var(--gs-rgb), .14); }
+  .gm-score-row.top { background: rgba(var(--gs-glow-rgb), .07); }
+  .gm-score-row.me { box-shadow: inset 0 1px 0 rgba(var(--gs-title-rgb), .28), inset 0 -1px 0 rgba(var(--gs-title-rgb), .28); }
+  .gm-score-chibi { width: 64px; height: 64px; display: grid; place-items: center; }
+  .gm-score-chibi img { width: 100%; height: 100%; object-fit: contain; }
+  .gm-score-row.mood-joy .gm-score-chibi img { filter: drop-shadow(0 0 8px rgba(var(--gs-glow-rgb), .55)); }
+  .gm-score-row.mood-sad .gm-score-chibi img { filter: saturate(.7) brightness(.85); }
+  .gm-score-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
+  .gm-score-name { color: var(--gs-text-strong); font-size: 14px; white-space: nowrap; }
+  .gm-score-who .gm-score-kami { color: var(--gs-sub); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gm-score-bar { height: 14px; border-radius: 2px; background: rgba(255, 255, 255, .05); overflow: hidden; }
+  .gm-score-fill { display: flex; height: 100%; transform-origin: left center; animation: gm-score-grow .9s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--row-i, 0) * .15s + .15s); }
+  .gm-score-fill .seg { flex-basis: 0; flex-shrink: 1; min-width: 0; background: currentColor; }
+  .gm-score-fill .seg + .seg { box-shadow: inset 1px 0 0 rgba(0, 0, 0, .4); }
+  @keyframes gm-score-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .gm-score-fill { animation: none; } }
+  .gm-score-parts { display: inline-flex; align-items: baseline; gap: 4px; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .gm-score-parts small { margin-left: 2px; font-size: 10.5px; color: var(--gs-sub); }
+  .gm-score-parts .op { color: var(--gs-faint); }
+  .gm-score-total { text-align: right; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 19px; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
+  .gm-score-row.top .gm-score-total { font-size: 23px; color: var(--gs-title); }
+  @media (max-width: 720px) {
+    .gm-score-row { grid-template-columns: 24px 48px minmax(0, 1fr) 44px; row-gap: 6px; }
+    .gm-score-chibi { width: 48px; height: 48px; }
+    .gm-score-bar { grid-column: 2 / -1; grid-row: 2; }
+    .gm-score-parts { grid-column: 2 / -1; grid-row: 3; }
+    .gm-score-total { grid-column: 4; grid-row: 1; }
+  }
   .gm-rank-badge { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .08); color: var(--gs-text); font-size: 13px; }
   .gm-rank-badge.r1 { background: linear-gradient(160deg, #ffe7a4, #c9993f); color: #2a1a05; box-shadow: 0 0 10px rgba(240, 200, 110, .45); }
   .gm-rank-badge.r2 { background: linear-gradient(160deg, #eef1f6, #9aa3b2); color: #1a1d24; }
@@ -13575,26 +13614,33 @@
       <!-- ===== 終戦・集計 ===== -->
       <div v-else-if="gs.view === 'scoring'" class="gm-body gm-scoring">
         <div class="gm-done-title">最終結果</div>
-        <!-- 星魂＝勝利（1勝10点）＋デッキの返還値＋返還した星魂。見出しの「＋」「＝」で式を示し、説明文は置かない -->
-        <table class="gm-score-table">
-          <thead>
-            <tr><th>順位</th><th>プレイヤー</th><th>カミ</th><th class="num c-win" title="1勝10点">勝利</th><th class="op">＋</th><th class="num c-deck" title="デッキのカードの返還値">デッキ</th><th class="op">＋</th><th class="num c-ret" title="返還した星魂">返還</th><th class="op">＝</th><th class="num c-total">星魂</th></tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in gsScoreRows" :key="row.seat" :class="{ me: row.isMe, top: row.rank === 1 }">
-              <td class="gm-rank"><span class="gm-rank-badge" :class="'r' + row.rank">{{ row.rank }}</span></td>
-              <td>{{ row.name }}<span v-if="row.isMe" class="gm-you">あなた</span></td>
-              <td class="gm-score-kami">{{ row.kamiName }}</td>
-              <td class="num c-win">{{ row.winPoints }}<small>（{{ row.wins }}勝）</small></td>
-              <td class="op"></td>
-              <td class="num c-deck">{{ row.deckReturn }}</td>
-              <td class="op"></td>
-              <td class="num c-ret">{{ row.converted }}</td>
-              <td class="op"></td>
-              <td class="num gm-total"><b>{{ row.total }}</b></td>
-            </tr>
-          </tbody>
-        </table>
+        <!-- 星魂＝勝利（1勝10点）＋デッキの返還値＋返還した星魂。上の式と同じ色で棒を塗り分け、稼ぎ方の違いを長さで見せる -->
+        <div class="gm-score-formula" aria-hidden="true">
+          <span class="c-win"><i></i>勝利<small>1勝10点</small></span><b>＋</b>
+          <span class="c-deck"><i></i>デッキ</span><b>＋</b>
+          <span class="c-ret"><i></i>返還</span><b>＝</b>
+          <span class="c-total">星魂</span>
+        </div>
+        <ol class="gm-score-list">
+          <li v-for="(row, i) in gsScoreRows" :key="row.seat" class="gm-score-row"
+              :class="['mood-' + row.mood, { me: row.isMe, top: row.rank === 1 }]" :style="{ '--row-i': i }">
+            <span class="gm-rank-badge" :class="'r' + row.rank">{{ row.rank }}</span>
+            <span class="gm-score-chibi"><img v-if="row.chibi" :src="row.chibi" alt="" draggable="false"></span>
+            <span class="gm-score-who">
+              <span class="gm-score-name">{{ row.name }}<span v-if="row.isMe" class="gm-you">あなた</span></span>
+              <span class="gm-score-kami">{{ row.kamiName }}</span>
+            </span>
+            <span class="gm-score-bar" role="img" :aria-label="'勝利' + row.winPoints + '、デッキ' + row.deckReturn + '、返還' + row.converted">
+              <span class="gm-score-fill" :style="{ width: (row.total / gsScoreMax * 100) + '%' }">
+                <span class="seg c-win" :style="{ flexGrow: row.winPoints }"></span>
+                <span class="seg c-deck" :style="{ flexGrow: row.deckReturn }"></span>
+                <span class="seg c-ret" :style="{ flexGrow: row.converted }"></span>
+              </span>
+            </span>
+            <span class="gm-score-parts"><span class="c-win">{{ row.winPoints }}<small>（{{ row.wins }}勝）</small></span><span class="op">＋</span><span class="c-deck">{{ row.deckReturn }}</span><span class="op">＋</span><span class="c-ret">{{ row.converted }}</span></span>
+            <span class="gm-score-total">{{ row.total }}</span>
+          </li>
+        </ol>
         <!-- 他プレイヤーのデッキ確認（CPU・人間問わず。順位には含めないが、何を取っていたかを見られる） -->
         <div v-if="gsOtherDeckViewSeats.length" class="gm-cpu-deck-section">
           <div class="gm-cpu-deck-buttons" role="group" aria-label="ほかのプレイヤーのデッキ">
@@ -17937,8 +17983,8 @@ new Vue({
     },
     gsScoreRows() {
       const seats = (this.gs.data && this.gs.data.seats) || {};
-      // CPUは順位計算に含めない（ドラフト成立のための参加者であり、星魂は集計しない）
-      const targetSeats = [1, 2, 3, 4].filter(n => !(seats[n] && seats[n].isCpu));
+      // CPUも含めて4人を順位で並べる（CPUどうしの卓の勝敗も記録している）
+      const targetSeats = [1, 2, 3, 4].filter(n => seats[n]);
       const rows = targetSeats.map(n => {
         const ret = this.seatReturn(n);
         const wins = this.seatWinCount(n);   // 記録した星戦結果から自動集計
@@ -17946,6 +17992,7 @@ new Vue({
         const winPoints = wins * 10;
         return {
           seat: n, name: seats[n] ? seats[n].name : ('P' + n), isMe: this.gs.seat === n,
+          isCpu: !!(seats[n] && seats[n].isCpu), kamiCard,
           kamiName: kamiCard ? this.fullName(kamiCard) : '—',
           wins, winPoints, deckReturn: ret.deck, converted: ret.converted,
           total: winPoints + ret.deck + ret.converted,
@@ -17958,7 +18005,16 @@ new Vue({
         if (key !== prevKey) { rank = i + 1; prevKey = key; }
         r.rank = rank;
       });
+      // 表情：1位は喜び、最下位は悔しがる、その間はまずまず
+      const lastRank = rows.length ? rows[rows.length - 1].rank : 1;
+      rows.forEach(r => {
+        r.mood = r.rank === 1 ? 'joy' : (r.rank === lastRank ? 'sad' : 'meh');
+        r.chibi = this.gsResultChibiUrl(r.kamiCard, r.mood);
+      });
       return rows;
+    },
+    gsScoreMax() {
+      return Math.max(1, ...this.gsScoreRows.map(r => r.total));
     },
     // 終戦の勝者発表演出用：優勝者（1位）のカミカード
     gsScoringWinnerRow() {
@@ -36238,6 +36294,10 @@ new Vue({
     },
     battleCardHoverBlocked() {
       return this.appView === 'battle' && !this.battleModalPeek && this._battleHasBlockingModal();
+    },
+    // 最終結果のちびキャラ：mood は joy（喜び）・meh（まずまず）・sad（悔しがる）。表情の絵が届いたら mood で切り替える
+    gsResultChibiUrl(kami, mood) {
+      return this.kamiChibiUrl(kami);
     },
     kamiChibiUrl(kami) {
       return kami ? KAMI_CHIBI_FILES[String(parseInt(kami.no, 10))] || '' : '';
