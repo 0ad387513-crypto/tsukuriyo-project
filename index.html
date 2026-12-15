@@ -3748,9 +3748,13 @@
   .gm-kami-card {
     width: clamp(200px,22vw,240px); cursor: pointer; border-radius: 10px; overflow: hidden;
     border: 2px solid #3a3f55; background: #11141c;
-    transition: transform 0.12s, border-color 0.12s;
+    transition: transform 0.12s, border-color 0.12s, filter 0.2s;
   }
   .gm-kami-card:hover { transform: translateY(-3px); border-color: #cc9; }
+  /* 神託の儀：マウスを乗せた（キーボードで選んだ、説明を開いた）カミだけを明るく残し、ほかの候補を暗くする */
+  .gm-offer:has(.gm-kami-card:hover) .gm-kami-card:not(:hover),
+  .gm-offer:has(.gm-kami-card:focus-visible) .gm-kami-card:not(:focus-visible),
+  .gm-offer.has-info .gm-kami-card:not(.is-info) { filter: brightness(.5) saturate(.8); }
   .gm-kami-img {
     width: 100%; aspect-ratio: 744 / 1039;
     background: #0a0c12 center / contain no-repeat;
@@ -3760,6 +3764,7 @@
   .gm-kami-card.kami-divine-glow {
     border-color: #e8d9a0;
     box-shadow: 0 0 18px 4px rgba(255, 244, 200, .55), 0 0 36px 8px rgba(255, 230, 150, .3);
+    /* 脈打つのは外側の光だけにし、絵の明るさは変えない */
     animation: kamiDivinePulseKf 2.6s ease-in-out infinite;
   }
   .gm-kami-card.kami-divine-glow .gm-kami-img { position: relative; }
@@ -3770,7 +3775,7 @@
   .gm-kami-card.kami-orochi-aura {
     border-color: #d43a3a;
     box-shadow: 0 0 20px 5px rgba(200, 10, 20, .65), 0 0 42px 10px rgba(120, 0, 15, .4);
-    animation: kamiOrochiPulseKf 1.8s ease-in-out infinite;
+    animation: kamiOrochiAuraKf 1.8s ease-in-out infinite;
   }
   .gm-kami-card.kami-orochi-aura .gm-kami-img { position: relative; }
   .gm-kami-card.kami-orochi-aura .gm-kami-img::after {
@@ -3779,8 +3784,16 @@
     mix-blend-mode: multiply;
     animation: kamiOrochiPulseKf 2.4s ease-in-out infinite;
   }
-  @keyframes kamiDivinePulseKf { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+  @keyframes kamiDivinePulseKf {
+    0%, 100% { box-shadow: 0 0 10px 2px rgba(255, 244, 200, .3), 0 0 22px 4px rgba(255, 230, 150, .14); }
+    50% { box-shadow: 0 0 18px 4px rgba(255, 244, 200, .55), 0 0 36px 8px rgba(255, 230, 150, .3); }
+  }
+  @keyframes kamiOrochiAuraKf {
+    0%, 100% { box-shadow: 0 0 12px 3px rgba(200, 10, 20, .4), 0 0 26px 6px rgba(120, 0, 15, .22); }
+    50% { box-shadow: 0 0 20px 5px rgba(200, 10, 20, .65), 0 0 42px 10px rgba(120, 0, 15, .4); }
+  }
   @keyframes kamiOrochiPulseKf { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .gm-kami-card.kami-divine-glow, .gm-kami-card.kami-orochi-aura { animation: none; } }
   /* 神託の儀の候補：一枚絵と、肩書き・名前 */
   .gm-offer .gm-kami-card { width: min(276px, calc((100% - 60px) / 3), calc((100vh - 400px) / 1.4)); min-width: 168px; }
   .gm-kami-illust { background-size: cover; background-position: center top; }
@@ -13309,10 +13322,10 @@
           <template v-else>{{ gsKamiTurnName }}が選んでいます</template>
         </div>
 
-        <div v-if="gsIsMyKamiTurn" class="gm-offer">
+        <div v-if="gsIsMyKamiTurn" class="gm-offer" :class="{ 'has-info': !!gsKamiInfoCard }">
           <div v-for="card in gsMyOfferCards" :key="card.no"
                class="gm-kami-card"
-               :class="card.type === 'ヤマタノオロチ' ? 'kami-orochi-aura' : 'kami-divine-glow'"
+               :class="[card.type === 'ヤマタノオロチ' ? 'kami-orochi-aura' : 'kami-divine-glow', { 'is-info': gsKamiInfoCard && String(gsKamiInfoCard.no) === String(card.no) }]"
                @mouseenter="showCardHover(card, $event)" @mouseleave="hideCardHover"
                @click="gsOpenKamiInfo(card)" tabindex="0" @keydown.enter.prevent="gsOpenKamiInfo(card)">
             <!-- 候補は一枚絵で大きく見せ、肩書きと名前だけを添える（効果はマウスを乗せると出るカードで見る） -->
