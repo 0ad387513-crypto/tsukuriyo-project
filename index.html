@@ -3472,6 +3472,11 @@
   .gs-later .sp-kami-card:hover:not(.wait-mode):not(.opponent-taken) { border-color: rgba(226, 212, 176, .7); }
   .gs-later .sp-kami-card.selected, .gs-later .sp-kami-card.confirmed { border-color: #e3cc92; box-shadow: 0 0 0 1px #e3cc92, 0 0 18px rgba(227, 204, 146, .3); opacity: 1; }
   .gs-later .sp-kami-card .name-bar { background: none; color: var(--gs-text-strong); font-size: 12px; }
+  /* 星紡ぎ戦のカミの候補：一枚絵と、肩書き・名前（創世決戦の神託の儀とそろえる） */
+  .sp-kami-card .sp-kami-illust { background-position: center top; }
+  .sp-kami-card .sp-kami-caption { padding: 8px 6px 10px; }
+  .sp-kami-title { font-size: 11px; letter-spacing: .06em; color: var(--gs-sub, #a99f8c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sp-kami-name { padding-top: 2px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: clamp(14px, 1.12vw, 20px); font-weight: 700; line-height: 1.25; letter-spacing: .04em; color: var(--gs-title, #f2d894); text-shadow: 0 0 10px rgba(242, 216, 148, .3), 0 2px 2px rgba(0, 0, 0, .6); white-space: nowrap; }
   .gs-later .sp-opponent-badge { background: rgba(255, 255, 255, .08); border-top: 0; color: var(--gs-sub); }
   .gs-later .sp-orochi-badge { background: rgba(160, 40, 50, .3); color: #f2b8b0; border-top: 0; }
   .gs-later .sp-orochi-bonus-bar { background: rgba(160, 40, 50, .1); border-color: rgba(200, 80, 80, .35); }
@@ -10997,12 +11002,16 @@
                    'opponent-taken': sbOpponentKamiNo && String(sbOpponentKamiNo) === String(kami.no),
                  }"
                  @click="onSelectKami(kami)">
-              <div class="img-wrap"
-                   :style="cardImageUrl(kami) ? { backgroundImage: 'url(' + cardImageUrl(kami) + ')' } : {}"
+              <!-- 創世決戦の神託の儀と同じく、候補は一枚絵と肩書き・名前で見せる（効果はマウスを乗せると出るカードで見る） -->
+              <div class="img-wrap sp-kami-illust"
+                   :style="(kamiSelectionIllustrationUrl(kami) || cardImageUrl(kami)) ? { backgroundImage: 'url(' + (kamiSelectionIllustrationUrl(kami) || cardImageUrl(kami)) + ')' } : {}"
                    @mouseenter="showSbHover(kami, $event)"
                    @mouseleave="hideSbHover">
               </div>
-              <div class="name-bar">{{ fullName(kami) }}</div>
+              <div class="name-bar sp-kami-caption">
+                <div v-if="fullName(kami).includes('・')" class="sp-kami-title">{{ fullName(kami).split('・')[0] }}</div>
+                <div class="sp-kami-name">{{ gsKamiGuide(kami).name }}</div>
+              </div>
               <!-- 相手が選択済み -->
               <div v-if="sbOpponentKamiNo && String(sbOpponentKamiNo) === String(kami.no)"
                    class="sp-opponent-badge">
@@ -14279,6 +14288,12 @@ const KAMI_CHIBI_FILES = Object.freeze({
   '9': 'kami_chibi/tsukuyomi-chibi-7426887ec973.webp',
   '10': 'kami_chibi/yamata-no-orochi-four-corners-ab56d52a3e1f.webp',
 });
+// 最終結果のちびキャラ（カミの番号ごとに joy＝喜び・meh＝まずまず・sad＝悔しがる）。絵がない柱は KAMI_CHIBI_FILES を使う
+// この一覧は output/chatgpt-art-requests-20261215/import_result_chibi.js が書き換える（目印の行は消さない）
+// RESULT_CHIBI_BEGIN
+const KAMI_RESULT_CHIBI_FILES = Object.freeze({
+});
+// RESULT_CHIBI_END
 const KAMI_EMOTE_LINES = {
   "1": { // スサノオ
     greeting: "よぉ！景気よくいこうぜ！",
@@ -36330,9 +36345,10 @@ new Vue({
     battleCardHoverBlocked() {
       return this.appView === 'battle' && !this.battleModalPeek && this._battleHasBlockingModal();
     },
-    // 最終結果のちびキャラ：mood は joy（喜び）・meh（まずまず）・sad（悔しがる）。表情の絵が届いたら mood で切り替える
+    // 最終結果のちびキャラ：mood は joy（喜び）・meh（まずまず）・sad（悔しがる）。表情の絵がない柱は、いつものちびキャラを出す
     gsResultChibiUrl(kami, mood) {
-      return this.kamiChibiUrl(kami);
+      const set = kami ? KAMI_RESULT_CHIBI_FILES[String(parseInt(kami.no, 10))] : null;
+      return (set && set[mood]) || this.kamiChibiUrl(kami);
     },
     kamiChibiUrl(kami) {
       return kami ? KAMI_CHIBI_FILES[String(parseInt(kami.no, 10))] || '' : '';
