@@ -1,5 +1,12 @@
 # Claude → Codex 引き継ぎメモ（2026-09-26 時点）
 
+## Claude 追記：創世決戦の優勝者発表に勝利の一枚絵（2026-12-20・v1.15.630）
+
+- 原本は output/chatgpt-art-requests-20261215/ツクリヨ_勝利演出_全10柱_腕調整版.zip（勝利演出/ の透過PNG 1024×1536 が10枚。スサノオは腕の調整版、オモイカネはお辞儀の採用版、ヤマタノオロチは素顔）。PNG には手を加えない
+- 組み込みは node output/chatgpt-art-requests-20261215/import_victory.js <展開した勝利演出フォルダ> .voice-release。scene（300KB以下）で kami_illustrations/victory/<名前>-<ハッシュ>.webp に保存し、optimized_assets.json（import:kami_illustrations/victory/<名前>）と index.html の KAMI_VICTORY_ILLUST_FILES を書き換える。そのあと npm run assets:hash
+- 使うのは優勝者発表（gsScoringRevealStage === 'kami'）だけ。通常の対戦の勝敗画面は今までどおり。ヤマタノオロチの素顔はユーザーの確認済み（勝利画面では姿が見えているので出してよい）
+- 絵が透過なので .is-victory-art で四角い影をやめ、drop-shadow で光らせる（動きは gsKamiVictoryRevealKf）。読めなければ gsScoringWinnerKamiImgError が神託の儀の絵（kamiSelectionIllustrationUrl）に戻す
+
 ## Claude 追記：v1.15.635（2026-12-22）
 
 - ChatGPT（Codex）が大元のフォルダ（10月の v1.15.456 の上、未コミット）で作った創世神技の決め絵・カットイン・オープニングの水墨画を、本番 v1.15.617 の上に3者の比較で合わせて公開。元は D:/tsukuriyo-backup/2026-12-13 との差分。

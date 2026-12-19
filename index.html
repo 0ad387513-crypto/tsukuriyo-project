@@ -3895,6 +3895,17 @@
     box-shadow: 0 0 40px rgba(255, 220, 140, .55);
     animation: gsKamiRevealKf 1.2s cubic-bezier(.2,.7,.3,1) both;
   }
+  /* 透過の勝利の一枚絵は、四角い影ではなく絵の形に沿って光らせる */
+  .gs-scoring-kami-img.is-victory-art {
+    border-radius: 0; box-shadow: none;
+    filter: drop-shadow(0 0 28px rgba(255, 220, 140, .5));
+    animation-name: gsKamiVictoryRevealKf;
+  }
+  @keyframes gsKamiVictoryRevealKf {
+    0%   { opacity: 0; transform: scale(1.15); filter: brightness(2.2) drop-shadow(0 0 28px rgba(255, 220, 140, .5)); }
+    22%  { opacity: 1; filter: brightness(1.6) drop-shadow(0 0 28px rgba(255, 220, 140, .5)); }
+    100% { opacity: 1; transform: scale(1); filter: brightness(1) drop-shadow(0 0 28px rgba(255, 220, 140, .5)); }
+  }
   @keyframes gsKamiRevealKf {
     0%   { opacity: 0; transform: scale(1.15); filter: brightness(2.2); }
     22%  { opacity: 1; filter: brightness(1.6); }
@@ -13643,7 +13654,8 @@
       </div>
       <div v-else-if="gs.view === 'scoring' && gsScoringRevealStage === 'kami'" class="gs-scoring-reveal gs-scoring-kami">
         <img v-if="gsScoringWinnerKami" class="gs-scoring-kami-img"
-             :src="kamiSelectionIllustrationUrl(gsScoringWinnerKami)"
+             :class="{ 'is-victory-art': gsScoringWinnerVictoryUrl }"
+             :src="gsScoringWinnerVictoryUrl || kamiSelectionIllustrationUrl(gsScoringWinnerKami)"
              @error="gsScoringWinnerKamiImgError" alt="">
         <div class="gs-scoring-kami-name">
           {{ gsScoringWinnerRow ? gsScoringWinnerRow.name : '' }} の勝利！
@@ -14307,6 +14319,20 @@ const KAMI_CHIBI_FILES = Object.freeze({
 const KAMI_RESULT_CHIBI_FILES = Object.freeze({
 });
 // RESULT_CHIBI_END
+// 創世決戦の優勝者発表で出す勝利の一枚絵（透過・縦2:3）。ヤマタノオロチは素顔の絵
+// この一覧は output/chatgpt-art-requests-20261215/import_victory.js が書き換える
+const KAMI_VICTORY_ILLUST_FILES = Object.freeze({
+  '1': 'kami_illustrations/victory/susanoo-cab02b777d2f.webp',
+  '2': 'kami_illustrations/victory/yamato-takeru-5e01912f551b.webp',
+  '3': 'kami_illustrations/victory/okuninushi-5b259043147e.webp',
+  '4': 'kami_illustrations/victory/takemikazuchi-7dd89913cea9.webp',
+  '5': 'kami_illustrations/victory/omoikane-70dafc3fdc7b.webp',
+  '6': 'kami_illustrations/victory/amenouzume-8763be707d0a.webp',
+  '7': 'kami_illustrations/victory/hinokagutsuchi-daf7291562dd.webp',
+  '8': 'kami_illustrations/victory/amaterasu-157ea19aea04.webp',
+  '9': 'kami_illustrations/victory/tsukuyomi-367e41a75c3f.webp',
+  '10': 'kami_illustrations/victory/yamata-no-orochi-unmasked-7525669f6ff5.webp',
+});
 const KAMI_EMOTE_LINES = {
   "1": { // スサノオ
     greeting: "よぉ！景気よくいこうぜ！",
@@ -18086,6 +18112,11 @@ new Vue({
     gsScoringWinnerKami() {
       const row = this.gsScoringWinnerRow;
       return row ? this.seatKamiCard(row.seat) : null;
+    },
+    gsScoringWinnerVictoryUrl() {
+      const kami = this.gsScoringWinnerKami;
+      const file = kami ? KAMI_VICTORY_ILLUST_FILES[String(parseInt(kami.no, 10))] : '';
+      return file ? assetUrl(file) : '';
     },
     gsScoringWinnerLine() {
       const kami = this.gsScoringWinnerKami;
@@ -23494,6 +23525,13 @@ new Vue({
       const kami = this.gsScoringWinnerKami;
       const img = e && e.target;
       if (!kami || !img) return;
+      // 勝利の一枚絵が読めないときは、まず神託の儀の縦長の絵に戻す
+      if (!img.dataset.fallback && this.gsScoringWinnerVictoryUrl) {
+        img.dataset.fallback = 'selection';
+        img.classList.remove('is-victory-art');
+        img.src = this.kamiSelectionIllustrationUrl(kami);
+        return;
+      }
       if (img.dataset.fallback !== 'png') {
         img.dataset.fallback = 'png';
         img.src = String(kami.no)==='10' ? DIVINE_OROCHI_UNIFIED_SCENE : `kami_cutin/${kami.no}.png`;
@@ -35344,7 +35382,7 @@ new Vue({
     },
     /* 終戦（星魂の集計）画面に入った瞬間の演出：
        黒背景「今回の勝者は…」（bgm:endofwar、少し大きめの音量）
-       → 画面遷移 → 優勝者のカミアップ（神託の儀と同じ縦長画像）＋勝利bgm
+       → 画面遷移 → 優勝者のカミアップ（勝利の一枚絵。読めなければ神託の儀と同じ縦長画像）＋勝利bgm
        → 結果表（gsScoreRows）を表示、の順に溜めを作る。
        各クライアントがローカルで独立に再生する演出のため、同期の仕組みは不要
        （対戦画面のbattleResultRevealReadyと同じ考え方）。 */
@@ -35352,6 +35390,8 @@ new Vue({
       if (this.gsScoringRevealStage) return; // 二重起動防止
       const revealId = this._gsScoringRevealId = (this._gsScoringRevealId || 0) + 1;
       this.gsScoringRevealStage = 'announce';
+      // 「今回の勝者は…」の間に勝利の一枚絵を読み込んでおく
+      if (this.gsScoringWinnerVictoryUrl) { const pre = new Image(); pre.src = this.gsScoringWinnerVictoryUrl; }
       this._sfxPlay('endofwar', 1.6);
       await new Promise(r => setTimeout(r, 2400));
       if (revealId !== this._gsScoringRevealId || this.gs.view !== 'scoring') return;
