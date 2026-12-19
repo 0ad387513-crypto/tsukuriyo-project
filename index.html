@@ -3581,59 +3581,71 @@
   .gm-score-formula small { margin-left: 2px; font-size: 11px; color: var(--gs-sub); }
   .gm-score-formula b { font-weight: 400; color: var(--gs-faint); }
   .gm-score-formula .c-total { color: var(--gs-title); font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 15px; letter-spacing: .08em; }
-  /* 最終結果：1位だけを大きく見せる（右に勝利の一枚絵、左に1位の名前と星魂、その下に2〜4位のちびキャラ）。名前は自分＝金、相手＝銀 */
+  /* 最終結果：1位のカミの勝利の一枚絵（横長16:9）を窓いっぱいの背景にし、左側に1位の名前と星魂、その下に2〜4位のちびキャラを重ねる。名前は自分＝金、相手＝銀 */
   .gm-modal.gs-scoring-wide { width: min(1240px, 96vw); }
   /* スマートフォンでスクロールしたとき、上に残る見出しの行に下の文字や順位の丸が透けないようにする */
   .gm-modal.gs-scoring-wide > .gm-header { background: var(--gs-bg-deep); z-index: 5; }
-  .gm-podium { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: end; }
-  .gm-podium-side { min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .gm-podium { position: relative; height: clamp(430px, calc(100vh - 236px), 670px); overflow: hidden; border-radius: 6px; background: #0d0b08; border: 1px solid rgba(var(--gs-rgb), .22); }
+  /* 左に文字を重ねるので、絵の左側を黒へなじませる（下は札を読みやすくするために少し暗くする） */
+  .gm-podium::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(13, 11, 8, .9) 0%, rgba(13, 11, 8, .72) 30%, rgba(13, 11, 8, .18) 50%, rgba(13, 11, 8, 0) 62%),
+                linear-gradient(0deg, rgba(13, 11, 8, .55) 0%, rgba(13, 11, 8, 0) 34%); }
+  .gm-podium.is-details::before { background: linear-gradient(90deg, rgba(13, 11, 8, .94) 0%, rgba(13, 11, 8, .88) 58%, rgba(13, 11, 8, .3) 80%, rgba(13, 11, 8, .1) 100%); }
+  .gm-scoring-hero { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 12%;
+    animation: gmScoringHeroInKf 1s cubic-bezier(.2, .7, .3, 1) both; }
+  .gm-scoring-hero.is-fallback { object-fit: contain; object-position: right center; }
+  /* 狭い画面で上下が切れるとき、角が絵の上の端近くまであるツクヨミは一番上を残す */
+  .gm-scoring-hero[data-kami="9"] { object-position: 70% 0%; }
+  .gm-podium-side { position: relative; z-index: 2; box-sizing: border-box; width: min(580px, 50%); height: 100%; padding: 22px 28px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+  .gm-podium.is-details .gm-podium-side { width: min(820px, 74%); justify-content: flex-start; overflow-y: auto; }
   .gm-podium-side .gm-done-title { text-align: left; margin-bottom: 0; }
-  .gm-podium-winner { display: flex; flex-direction: column; gap: 6px; animation: gmPodiumInKf .6s ease-out .2s both; }
-  .gm-podium-rank { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 72px; line-height: 1; color: #f2d894; text-shadow: 0 0 18px rgba(240, 200, 110, .45); }
+  .gm-podium-winner { display: flex; flex-direction: column; gap: 6px; animation: gmPodiumInKf .6s ease-out .2s both; text-shadow: 0 2px 10px rgba(0, 0, 0, .75); }
+  .gm-podium-rank { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 76px; line-height: 1; color: #f2d894; text-shadow: 0 0 18px rgba(240, 200, 110, .45), 0 2px 10px rgba(0, 0, 0, .75); }
   .gm-podium-rank small { margin-left: 6px; font-size: 24px; }
-  .gm-podium-name { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 34px; letter-spacing: .06em; color: #dde2ea; }
+  .gm-podium-name { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 36px; letter-spacing: .06em; color: #dde2ea; }
   .gm-podium-winner.me .gm-podium-name, .gm-podium-card.me .gm-podium-card-name { color: #f2d894; }
-  .gm-podium-name .gm-you { vertical-align: 6px; }
-  .gm-podium-kami { color: var(--gs-sub); font-size: 14px; }
-  .gm-podium-total { margin-top: 6px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 40px; line-height: 1.1; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
-  .gm-podium-total small, .gm-podium-card-total small { margin-right: 8px; font-size: 13px; letter-spacing: .12em; color: var(--gs-sub); }
-  .gm-podium-others { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .gm-podium-name .gm-you { vertical-align: 6px; text-shadow: none; }
+  .gm-podium-kami { color: #c9c2b2; font-size: 14px; }
+  .gm-podium-total { margin-top: 6px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 42px; line-height: 1.1; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
+  .gm-podium-total small, .gm-podium-card-total small { margin-right: 8px; font-size: 13px; letter-spacing: .12em; color: #c9c2b2; }
+  /* 2〜4位：ちびキャラを札の上にはみ出して大きく立たせ、その下に名前・カミ・星魂を置く */
+  .gm-podium-others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .gm-podium-card {
-    position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px 10px 10px;
-    border: 1px solid rgba(214, 220, 232, .18); border-radius: 4px; background: rgba(0, 0, 0, .28);
+    position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; margin-top: 70px; padding: 0 8px 10px;
+    border: 1px solid rgba(214, 220, 232, .2); border-radius: 4px; background: rgba(8, 7, 5, .72); text-align: center;
     animation: gmPodiumInKf .5s ease-out both; animation-delay: calc(.45s + var(--row-i, 0) * .12s);
   }
   .gm-podium-card.me { border-color: rgba(242, 216, 148, .55); }
   .gm-podium-card .gm-rank-badge { position: absolute; top: -9px; left: -9px; z-index: 1; }
-  /* ちびキャラは札より大きくし、上にはみ出して立たせる（札の高さは変えずに大きく見せる） */
-  .gm-podium-chibi { flex: none; align-self: flex-end; width: 124px; height: 134px; margin: -48px 0 -4px; display: grid; place-items: end center; }
-  .gm-podium-chibi img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
-  .gm-podium-card.mood-sad .gm-podium-chibi img { filter: saturate(.7) brightness(.85) drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
-  .gm-podium-card-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
-  .gm-podium-card-name { color: #dde2ea; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gm-podium-card-kami { color: var(--gs-sub); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gm-podium-card-total { margin-top: 4px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 22px; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
+  .gm-podium-chibi { flex: none; width: 128px; height: 132px; margin-top: -76px; display: grid; place-items: end center; }
+  .gm-podium-chibi img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); }
+  .gm-podium-card.mood-sad .gm-podium-chibi img { filter: saturate(.7) brightness(.85) drop-shadow(0 4px 8px rgba(0, 0, 0, .6)); }
+  .gm-podium-card-who { display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; line-height: 1.35; }
+  .gm-podium-card-name { max-width: 100%; color: #dde2ea; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gm-podium-card-kami { max-width: 100%; color: #c9c2b2; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gm-podium-card-total { margin-top: 2px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 22px; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
   .gm-podium-details { min-width: 0; }
   .gm-podium-details .gm-score-list { margin-bottom: 0; }
-  .gm-scoring-hero {
-    display: block; height: min(58vh, 560px); width: auto; aspect-ratio: 2 / 3; object-fit: contain;
-    filter: drop-shadow(0 0 22px rgba(var(--gs-glow-rgb), .45));
-    animation: gmScoringHeroInKf .8s cubic-bezier(.2, .7, .3, 1) both;
-  }
-  .gm-scoring-hero.is-fallback { object-fit: cover; border-radius: 8px; filter: none; box-shadow: 0 0 30px rgba(255, 220, 140, .35); }
   .gm-details-caret { margin-left: 6px; }
-  @keyframes gmScoringHeroInKf { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  @keyframes gmScoringHeroInKf { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
   @keyframes gmPodiumInKf { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .gm-scoring-hero, .gm-podium-winner, .gm-podium-card { animation: none; } }
+  /* 狭い画面：絵を上に横長のまま置き、その下に1位と2〜4位を並べる */
   @media (max-width: 900px) {
-    .gm-podium { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
-    .gm-scoring-hero { order: -1; height: 260px; margin: 0 auto; }
+    .gm-podium { height: auto; display: flex; flex-direction: column; }
+    .gm-podium::before { display: none; }
+    .gm-scoring-hero { position: relative; inset: auto; order: -1; height: auto; aspect-ratio: 16 / 9; }
+    .gm-podium-side, .gm-podium.is-details .gm-podium-side { width: 100%; height: auto; padding: 14px 12px 16px; overflow: visible; }
     .gm-podium-side .gm-done-title { text-align: center; }
     .gm-podium-winner { align-items: center; text-align: center; }
     .gm-podium-rank { font-size: 52px; }
     .gm-podium-name { font-size: 26px; }
     .gm-podium-total { font-size: 32px; }
-    .gm-podium-others { grid-template-columns: minmax(0, 1fr); gap: 52px; margin-top: 52px; }
+    .gm-podium-others { gap: 8px; }
+    .gm-podium-card { margin-top: 58px; padding: 0 4px 8px; }
+    .gm-podium-chibi { width: 96px; height: 100px; margin-top: -60px; }
+    .gm-podium-card-name { font-size: 12px; }
+    .gm-podium-card-kami { font-size: 11px; }
   }
   .gm-score-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid rgba(var(--gs-rgb), .28); }
   .gm-score-row { display: grid; grid-template-columns: 28px 64px minmax(112px, 172px) minmax(0, 1fr) auto 52px; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid rgba(var(--gs-rgb), .14); }
@@ -13708,9 +13720,9 @@
       </div>
       <!-- ===== 終戦・集計 ===== -->
       <div v-else-if="gs.view === 'scoring'" class="gm-body gm-scoring">
-        <!-- 1位だけを大きく見せる。右に1位のカミの勝利の一枚絵、左に1位の名前と星魂、その下に2〜4位のちびキャラ。
+        <!-- 1位だけを大きく見せる。1位のカミの勝利の一枚絵（横長）を背景にし、左に1位の名前と星魂、その下に2〜4位のちびキャラを重ねる。
              点数の内訳（勝利・デッキ・返還の棒）は「点数の内訳」を開いたときだけ、2〜4位の札の代わりに出す -->
-        <div class="gm-podium">
+        <div class="gm-podium" :class="{ 'is-details': gsScoringDetailsOpen }">
           <div class="gm-podium-side">
             <div class="gm-done-title">最終結果</div>
             <div v-if="gsScoringWinnerRow && !gsScoringDetailsOpen" class="gm-podium-winner" :class="{ me: gsScoringWinnerRow.isMe }">
@@ -13761,8 +13773,8 @@
         </ol>
             </div>
           </div>
-          <!-- 1位のカミの勝利の一枚絵。読めなければ神託の儀の縦長の絵にする -->
-          <img v-if="gsScoringWinnerKami" class="gm-scoring-hero" :class="{ 'is-fallback': gsScoringHeroFailed || !gsScoringWinnerVictoryUrl }"
+          <!-- 1位のカミの勝利の一枚絵（横長の背景）。読めなければ神託の儀の縦長の絵を右に寄せて出す -->
+          <img v-if="gsScoringWinnerKami" class="gm-scoring-hero" :data-kami="parseInt(gsScoringWinnerKami.no, 10)" :class="{ 'is-fallback': gsScoringHeroFailed || !gsScoringWinnerVictoryUrl }"
                :src="(!gsScoringHeroFailed && gsScoringWinnerVictoryUrl) || kamiSelectionIllustrationUrl(gsScoringWinnerKami)"
                :alt="fullName(gsScoringWinnerKami)" draggable="false" @error="gsScoringHeroFailed = true">
         </div>
@@ -14393,19 +14405,19 @@ const KAMI_CHIBI_FILES = Object.freeze({
 const KAMI_RESULT_CHIBI_FILES = Object.freeze({
 });
 // RESULT_CHIBI_END
-// 創世決戦の最終結果（点数の表）で、1位のカミとして左に立たせる勝利の一枚絵（透過・縦2:3）。ヤマタノオロチは素顔の絵
+// 創世決戦の最終結果で、窓いっぱいの背景に出す1位のカミの勝利の一枚絵（横長16:9・不透明、左側に文字と札を重ねる）。ヤマタノオロチは素顔の絵
 // この一覧は output/chatgpt-art-requests-20261215/import_victory.js が書き換える
 const KAMI_VICTORY_ILLUST_FILES = Object.freeze({
-  '1': 'kami_illustrations/victory/susanoo-cab02b777d2f.webp',
-  '2': 'kami_illustrations/victory/yamato-takeru-5e01912f551b.webp',
-  '3': 'kami_illustrations/victory/okuninushi-5b259043147e.webp',
-  '4': 'kami_illustrations/victory/takemikazuchi-7dd89913cea9.webp',
-  '5': 'kami_illustrations/victory/omoikane-70dafc3fdc7b.webp',
-  '6': 'kami_illustrations/victory/amenouzume-8763be707d0a.webp',
-  '7': 'kami_illustrations/victory/hinokagutsuchi-daf7291562dd.webp',
-  '8': 'kami_illustrations/victory/amaterasu-157ea19aea04.webp',
-  '9': 'kami_illustrations/victory/tsukuyomi-367e41a75c3f.webp',
-  '10': 'kami_illustrations/victory/yamata-no-orochi-unmasked-7525669f6ff5.webp',
+  '1': 'kami_illustrations/victory/susanoo-8b89a24e9e29.webp',
+  '2': 'kami_illustrations/victory/yamato-takeru-e146935ec3de.webp',
+  '3': 'kami_illustrations/victory/okuninushi-03c6c38757a8.webp',
+  '4': 'kami_illustrations/victory/takemikazuchi-d7019c170247.webp',
+  '5': 'kami_illustrations/victory/omoikane-a1749542a0d9.webp',
+  '6': 'kami_illustrations/victory/amenouzume-1a8cdb5855be.webp',
+  '7': 'kami_illustrations/victory/hinokagutsuchi-32cca294bfe1.webp',
+  '8': 'kami_illustrations/victory/amaterasu-952fe018b60a.webp',
+  '9': 'kami_illustrations/victory/tsukuyomi-4c465c746457.webp',
+  '10': 'kami_illustrations/victory/yamata-no-orochi-unmasked-524f7a5e37ce.webp',
 });
 const KAMI_EMOTE_LINES = {
   "1": { // スサノオ
