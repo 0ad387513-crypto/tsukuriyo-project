@@ -3583,6 +3583,8 @@
   .gm-score-formula .c-total { color: var(--gs-title); font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 15px; letter-spacing: .08em; }
   /* 最終結果：1位だけを大きく見せる（右に勝利の一枚絵、左に1位の名前と星魂、その下に2〜4位のちびキャラ）。名前は自分＝金、相手＝銀 */
   .gm-modal.gs-scoring-wide { width: min(1240px, 96vw); }
+  /* スマートフォンでスクロールしたとき、上に残る見出しの行に下の文字や順位の丸が透けないようにする */
+  .gm-modal.gs-scoring-wide > .gm-header { background: var(--gs-bg-deep); z-index: 5; }
   .gm-podium { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: end; }
   .gm-podium-side { min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
   .gm-podium-side .gm-done-title { text-align: left; margin-bottom: 0; }
@@ -3595,17 +3597,18 @@
   .gm-podium-kami { color: var(--gs-sub); font-size: 14px; }
   .gm-podium-total { margin-top: 6px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 40px; line-height: 1.1; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
   .gm-podium-total small, .gm-podium-card-total small { margin-right: 8px; font-size: 13px; letter-spacing: .12em; color: var(--gs-sub); }
-  .gm-podium-others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .gm-podium-others { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .gm-podium-card {
     position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px 10px 10px;
     border: 1px solid rgba(214, 220, 232, .18); border-radius: 4px; background: rgba(0, 0, 0, .28);
     animation: gmPodiumInKf .5s ease-out both; animation-delay: calc(.45s + var(--row-i, 0) * .12s);
   }
   .gm-podium-card.me { border-color: rgba(242, 216, 148, .55); }
-  .gm-podium-card .gm-rank-badge { position: absolute; top: -9px; left: -9px; }
-  .gm-podium-chibi { flex: none; width: 78px; height: 84px; display: grid; place-items: center; }
-  .gm-podium-chibi img { width: 100%; height: 100%; object-fit: contain; }
-  .gm-podium-card.mood-sad .gm-podium-chibi img { filter: saturate(.7) brightness(.85); }
+  .gm-podium-card .gm-rank-badge { position: absolute; top: -9px; left: -9px; z-index: 1; }
+  /* ちびキャラは札より大きくし、上にはみ出して立たせる（札の高さは変えずに大きく見せる） */
+  .gm-podium-chibi { flex: none; align-self: flex-end; width: 124px; height: 134px; margin: -48px 0 -4px; display: grid; place-items: end center; }
+  .gm-podium-chibi img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
+  .gm-podium-card.mood-sad .gm-podium-chibi img { filter: saturate(.7) brightness(.85) drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
   .gm-podium-card-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
   .gm-podium-card-name { color: #dde2ea; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gm-podium-card-kami { color: var(--gs-sub); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -3630,7 +3633,7 @@
     .gm-podium-rank { font-size: 52px; }
     .gm-podium-name { font-size: 26px; }
     .gm-podium-total { font-size: 32px; }
-    .gm-podium-others { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .gm-podium-others { grid-template-columns: minmax(0, 1fr); gap: 52px; margin-top: 52px; }
   }
   .gm-score-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid rgba(var(--gs-rgb), .28); }
   .gm-score-row { display: grid; grid-template-columns: 28px 64px minmax(112px, 172px) minmax(0, 1fr) auto 52px; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid rgba(var(--gs-rgb), .14); }
