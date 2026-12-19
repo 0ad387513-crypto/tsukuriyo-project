@@ -3581,6 +3581,21 @@
   .gm-score-formula small { margin-left: 2px; font-size: 11px; color: var(--gs-sub); }
   .gm-score-formula b { font-weight: 400; color: var(--gs-faint); }
   .gm-score-formula .c-total { color: var(--gs-title); font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 15px; letter-spacing: .08em; }
+  /* 1位のカミの勝利の一枚絵を表の左に立たせる（窓を広げ、表の幅は今までどおり） */
+  .gm-modal.gs-scoring-wide { width: min(1240px, 96vw); }
+  .gm-scoring.has-hero { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: end; column-gap: 24px; }
+  .gm-scoring-main { min-width: 0; }
+  .gm-scoring-hero {
+    display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: contain; align-self: center;
+    filter: drop-shadow(0 0 22px rgba(var(--gs-glow-rgb), .45));
+    animation: gmScoringHeroInKf .8s cubic-bezier(.2, .7, .3, 1) both;
+  }
+  @keyframes gmScoringHeroInKf { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .gm-scoring-hero { animation: none; } }
+  @media (max-width: 900px) {
+    .gm-scoring.has-hero { display: block; }
+    .gm-scoring-hero { width: auto; height: 220px; margin: 0 auto 8px; }
+  }
   .gm-score-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid rgba(var(--gs-rgb), .28); }
   .gm-score-row { display: grid; grid-template-columns: 28px 64px minmax(112px, 172px) minmax(0, 1fr) auto 52px; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid rgba(var(--gs-rgb), .14); }
   .gm-score-row.top { background: rgba(var(--gs-glow-rgb), .07); }
@@ -3894,17 +3909,6 @@
     object-fit: contain; border-radius: 12px;
     box-shadow: 0 0 40px rgba(255, 220, 140, .55);
     animation: gsKamiRevealKf 1.2s cubic-bezier(.2,.7,.3,1) both;
-  }
-  /* 透過の勝利の一枚絵は、四角い影ではなく絵の形に沿って光らせる */
-  .gs-scoring-kami-img.is-victory-art {
-    border-radius: 0; box-shadow: none;
-    filter: drop-shadow(0 0 28px rgba(255, 220, 140, .5));
-    animation-name: gsKamiVictoryRevealKf;
-  }
-  @keyframes gsKamiVictoryRevealKf {
-    0%   { opacity: 0; transform: scale(1.15); filter: brightness(2.2) drop-shadow(0 0 28px rgba(255, 220, 140, .5)); }
-    22%  { opacity: 1; filter: brightness(1.6) drop-shadow(0 0 28px rgba(255, 220, 140, .5)); }
-    100% { opacity: 1; transform: scale(1); filter: brightness(1) drop-shadow(0 0 28px rgba(255, 220, 140, .5)); }
   }
   @keyframes gsKamiRevealKf {
     0%   { opacity: 0; transform: scale(1.15); filter: brightness(2.2); }
@@ -13197,7 +13201,7 @@
       </div>
     </div>
 
-    <div class="gm-modal" :class="{ 'cosmic-pick-panel': gs.view === 'draft', 'gs-lacquer': gs.view !== 'draft', 'gs-later': gs.view !== 'menu' && gs.view !== 'lobby' && gs.view !== 'draft', 'gs-moon': gs.view === 'menu' && gsMenuStep === 'cpu', 'gs-dual': gs.view === 'menu' && gsMenuStep === 'top' }">
+    <div class="gm-modal" :class="{ 'cosmic-pick-panel': gs.view === 'draft', 'gs-lacquer': gs.view !== 'draft', 'gs-later': gs.view !== 'menu' && gs.view !== 'lobby' && gs.view !== 'draft', 'gs-moon': gs.view === 'menu' && gsMenuStep === 'cpu', 'gs-dual': gs.view === 'menu' && gsMenuStep === 'top', 'gs-scoring-wide': gs.view === 'scoring' && !gsScoringRevealStage && !!gsScoringWinnerVictoryUrl && !gsScoringHeroFailed }">
       <div class="gm-header">
         <button class="back-to-top-btn" @click="confirmGoToTop">◀ トップ</button>
         <h2>
@@ -13654,8 +13658,7 @@
       </div>
       <div v-else-if="gs.view === 'scoring' && gsScoringRevealStage === 'kami'" class="gs-scoring-reveal gs-scoring-kami">
         <img v-if="gsScoringWinnerKami" class="gs-scoring-kami-img"
-             :class="{ 'is-victory-art': gsScoringWinnerVictoryUrl }"
-             :src="gsScoringWinnerVictoryUrl || kamiSelectionIllustrationUrl(gsScoringWinnerKami)"
+             :src="kamiSelectionIllustrationUrl(gsScoringWinnerKami)"
              @error="gsScoringWinnerKamiImgError" alt="">
         <div class="gs-scoring-kami-name">
           {{ gsScoringWinnerRow ? gsScoringWinnerRow.name : '' }} の勝利！
@@ -13665,7 +13668,11 @@
         <button class="gs-scoring-skip" @click.stop="gsSkipScoringReveal">演出をスキップ</button>
       </div>
       <!-- ===== 終戦・集計 ===== -->
-      <div v-else-if="gs.view === 'scoring'" class="gm-body gm-scoring">
+      <div v-else-if="gs.view === 'scoring'" class="gm-body gm-scoring" :class="{ 'has-hero': gsScoringWinnerVictoryUrl && !gsScoringHeroFailed }">
+        <!-- 1位のカミの勝利の一枚絵（読めなければ出さず、表だけにする） -->
+        <img v-if="gsScoringWinnerVictoryUrl && !gsScoringHeroFailed" class="gm-scoring-hero" :src="gsScoringWinnerVictoryUrl"
+             :alt="gsScoringWinnerKami ? fullName(gsScoringWinnerKami) : ''" draggable="false" @error="gsScoringHeroFailed = true">
+        <div class="gm-scoring-main">
         <div class="gm-done-title">最終結果</div>
         <!-- 星魂＝勝利（1勝10点）＋デッキの返還値＋返還した星魂。上の式と同じ色で棒を塗り分け、稼ぎ方の違いを長さで見せる -->
         <div class="gm-score-formula" aria-hidden="true">
@@ -13727,6 +13734,7 @@
         <div class="gm-lobby-actions">
           <button class="gm-btn" @click="gsPeekDeck">デッキを確認</button>
           <button class="gm-btn gm-btn-primary" @click="gsFinish">終了する</button>
+        </div>
         </div>
       </div>
 
@@ -14319,7 +14327,7 @@ const KAMI_CHIBI_FILES = Object.freeze({
 const KAMI_RESULT_CHIBI_FILES = Object.freeze({
 });
 // RESULT_CHIBI_END
-// 創世決戦の優勝者発表で出す勝利の一枚絵（透過・縦2:3）。ヤマタノオロチは素顔の絵
+// 創世決戦の最終結果（点数の表）で、1位のカミとして左に立たせる勝利の一枚絵（透過・縦2:3）。ヤマタノオロチは素顔の絵
 // この一覧は output/chatgpt-art-requests-20261215/import_victory.js が書き換える
 const KAMI_VICTORY_ILLUST_FILES = Object.freeze({
   '1': 'kami_illustrations/victory/susanoo-cab02b777d2f.webp',
@@ -16226,6 +16234,7 @@ new Vue({
     gsDeepenAction: null,     // 深化の刻で選択中のアクション: null(=メニュー) | 'reflect' | 'fusion' | 'bloom'
     gsCpuDeckViewSeat: null,  // 終戦画面で表示中の他プレイヤー（CPU・人間問わず）デッキの席番号（null=非表示）
     gsDraftHoverCard: null, // 選別の儀でマウスを乗せているカード（取ったら増える返還値を上の帯に出す）
+    gsScoringHeroFailed: false, // 最終結果の勝利の一枚絵が読めなかったとき（表だけにする）
     gsScoringRevealStage: null, // 終戦画面の演出ステージ：null(通常/結果表を表示) | 'announce'(黒背景「今回の勝者は…」) | 'kami'(優勝者のカミアップ)
   },
   computed: {
@@ -23525,13 +23534,6 @@ new Vue({
       const kami = this.gsScoringWinnerKami;
       const img = e && e.target;
       if (!kami || !img) return;
-      // 勝利の一枚絵が読めないときは、まず神託の儀の縦長の絵に戻す
-      if (!img.dataset.fallback && this.gsScoringWinnerVictoryUrl) {
-        img.dataset.fallback = 'selection';
-        img.classList.remove('is-victory-art');
-        img.src = this.kamiSelectionIllustrationUrl(kami);
-        return;
-      }
       if (img.dataset.fallback !== 'png') {
         img.dataset.fallback = 'png';
         img.src = String(kami.no)==='10' ? DIVINE_OROCHI_UNIFIED_SCENE : `kami_cutin/${kami.no}.png`;
@@ -35382,16 +35384,15 @@ new Vue({
     },
     /* 終戦（星魂の集計）画面に入った瞬間の演出：
        黒背景「今回の勝者は…」（bgm:endofwar、少し大きめの音量）
-       → 画面遷移 → 優勝者のカミアップ（勝利の一枚絵。読めなければ神託の儀と同じ縦長画像）＋勝利bgm
+       → 画面遷移 → 優勝者のカミアップ（神託の儀と同じ縦長画像）＋勝利bgm
        → 結果表（gsScoreRows）を表示、の順に溜めを作る。
        各クライアントがローカルで独立に再生する演出のため、同期の仕組みは不要
        （対戦画面のbattleResultRevealReadyと同じ考え方）。 */
     async _gsRunScoringReveal() {
       if (this.gsScoringRevealStage) return; // 二重起動防止
       const revealId = this._gsScoringRevealId = (this._gsScoringRevealId || 0) + 1;
+      this.gsScoringHeroFailed = false;
       this.gsScoringRevealStage = 'announce';
-      // 「今回の勝者は…」の間に勝利の一枚絵を読み込んでおく
-      if (this.gsScoringWinnerVictoryUrl) { const pre = new Image(); pre.src = this.gsScoringWinnerVictoryUrl; }
       this._sfxPlay('endofwar', 1.6);
       await new Promise(r => setTimeout(r, 2400));
       if (revealId !== this._gsScoringRevealId || this.gs.view !== 'scoring') return;

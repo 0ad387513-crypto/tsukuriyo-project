@@ -475,8 +475,8 @@ test("battle opening, legacy readiness, Orochi cut-ins and scoring skip stay wir
 });
 
 test("four-player scoring keeps its vertical Kami reveal and victory BGM", () => {
-  assert.match(html, /:src="gsScoringWinnerVictoryUrl \|\| kamiSelectionIllustrationUrl\(gsScoringWinnerKami\)"/);
-  // 勝利の一枚絵（10柱・縦2:3）がすべてあり、読めなければ神託の儀の縦長の絵に戻る
+  assert.match(html, /:src="kamiSelectionIllustrationUrl\(gsScoringWinnerKami\)"/);
+  // 最終結果の表の左に、1位のカミの勝利の一枚絵（10柱・縦2:3）を出す。読めなければ表だけにする
   const victory = html.match(/const KAMI_VICTORY_ILLUST_FILES = Object\.freeze\(\{([\s\S]*?)\}\);/);
   assert.ok(victory, "KAMI_VICTORY_ILLUST_FILES was not found");
   const victoryFiles = [...victory[1].matchAll(/'(\d+)': '([^']+)'/g)];
@@ -485,7 +485,7 @@ test("four-player scoring keeps its vertical Kami reveal and victory BGM", () =>
     assert.match(file, /^kami_illustrations\/victory\/[\w-]+-[a-f0-9]{12}\.webp$/);
     assert.ok(fs.existsSync(path.join(__dirname, '..', file)), file);
   }
-  assert.match(html, /img\.src = this\.kamiSelectionIllustrationUrl\(kami\);/);
+  assert.match(html, /class="gm-scoring-hero" :src="gsScoringWinnerVictoryUrl"[\s\S]{0,200}@error="gsScoringHeroFailed = true"/);
   assert.match(html, /GS_SCORING_KAMI_LINES/);
   assert.match(html, /gsScoringWinnerLine/);
   assert.match(html, /100% \{ opacity: 1; transform: scale\(1\); filter: brightness\(1\); \}/);
