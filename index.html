@@ -3581,20 +3581,56 @@
   .gm-score-formula small { margin-left: 2px; font-size: 11px; color: var(--gs-sub); }
   .gm-score-formula b { font-weight: 400; color: var(--gs-faint); }
   .gm-score-formula .c-total { color: var(--gs-title); font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 15px; letter-spacing: .08em; }
-  /* 1位のカミの勝利の一枚絵を表の左に立たせる（窓を広げ、表の幅は今までどおり） */
+  /* 最終結果：1位だけを大きく見せる（右に勝利の一枚絵、左に1位の名前と星魂、その下に2〜4位のちびキャラ）。名前は自分＝金、相手＝銀 */
   .gm-modal.gs-scoring-wide { width: min(1240px, 96vw); }
-  .gm-scoring.has-hero { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: end; column-gap: 24px; }
-  .gm-scoring-main { min-width: 0; }
+  .gm-podium { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; align-items: end; }
+  .gm-podium-side { min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .gm-podium-side .gm-done-title { text-align: left; margin-bottom: 0; }
+  .gm-podium-winner { display: flex; flex-direction: column; gap: 6px; animation: gmPodiumInKf .6s ease-out .2s both; }
+  .gm-podium-rank { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 72px; line-height: 1; color: #f2d894; text-shadow: 0 0 18px rgba(240, 200, 110, .45); }
+  .gm-podium-rank small { margin-left: 6px; font-size: 24px; }
+  .gm-podium-name { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 34px; letter-spacing: .06em; color: #dde2ea; }
+  .gm-podium-winner.me .gm-podium-name, .gm-podium-card.me .gm-podium-card-name { color: #f2d894; }
+  .gm-podium-name .gm-you { vertical-align: 6px; }
+  .gm-podium-kami { color: var(--gs-sub); font-size: 14px; }
+  .gm-podium-total { margin-top: 6px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 40px; line-height: 1.1; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
+  .gm-podium-total small, .gm-podium-card-total small { margin-right: 8px; font-size: 13px; letter-spacing: .12em; color: var(--gs-sub); }
+  .gm-podium-others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .gm-podium-card {
+    position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px 10px 10px;
+    border: 1px solid rgba(214, 220, 232, .18); border-radius: 4px; background: rgba(0, 0, 0, .28);
+    animation: gmPodiumInKf .5s ease-out both; animation-delay: calc(.45s + var(--row-i, 0) * .12s);
+  }
+  .gm-podium-card.me { border-color: rgba(242, 216, 148, .55); }
+  .gm-podium-card .gm-rank-badge { position: absolute; top: -9px; left: -9px; }
+  .gm-podium-chibi { flex: none; width: 78px; height: 84px; display: grid; place-items: center; }
+  .gm-podium-chibi img { width: 100%; height: 100%; object-fit: contain; }
+  .gm-podium-card.mood-sad .gm-podium-chibi img { filter: saturate(.7) brightness(.85); }
+  .gm-podium-card-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+  .gm-podium-card-name { color: #dde2ea; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gm-podium-card-kami { color: var(--gs-sub); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gm-podium-card-total { margin-top: 4px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 22px; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
+  .gm-podium-details { min-width: 0; }
+  .gm-podium-details .gm-score-list { margin-bottom: 0; }
   .gm-scoring-hero {
-    display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: contain; align-self: center;
+    display: block; height: min(58vh, 560px); width: auto; aspect-ratio: 2 / 3; object-fit: contain;
     filter: drop-shadow(0 0 22px rgba(var(--gs-glow-rgb), .45));
     animation: gmScoringHeroInKf .8s cubic-bezier(.2, .7, .3, 1) both;
   }
-  @keyframes gmScoringHeroInKf { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .gm-scoring-hero { animation: none; } }
+  .gm-scoring-hero.is-fallback { object-fit: cover; border-radius: 8px; filter: none; box-shadow: 0 0 30px rgba(255, 220, 140, .35); }
+  .gm-details-caret { margin-left: 6px; }
+  @keyframes gmScoringHeroInKf { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  @keyframes gmPodiumInKf { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .gm-scoring-hero, .gm-podium-winner, .gm-podium-card { animation: none; } }
   @media (max-width: 900px) {
-    .gm-scoring.has-hero { display: block; }
-    .gm-scoring-hero { width: auto; height: 220px; margin: 0 auto 8px; }
+    .gm-podium { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+    .gm-scoring-hero { order: -1; height: 260px; margin: 0 auto; }
+    .gm-podium-side .gm-done-title { text-align: center; }
+    .gm-podium-winner { align-items: center; text-align: center; }
+    .gm-podium-rank { font-size: 52px; }
+    .gm-podium-name { font-size: 26px; }
+    .gm-podium-total { font-size: 32px; }
+    .gm-podium-others { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   }
   .gm-score-list { list-style: none; margin: 0 0 18px; padding: 0; border-top: 1px solid rgba(var(--gs-rgb), .28); }
   .gm-score-row { display: grid; grid-template-columns: 28px 64px minmax(112px, 172px) minmax(0, 1fr) auto 52px; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid rgba(var(--gs-rgb), .14); }
@@ -13201,7 +13237,7 @@
       </div>
     </div>
 
-    <div class="gm-modal" :class="{ 'cosmic-pick-panel': gs.view === 'draft', 'gs-lacquer': gs.view !== 'draft', 'gs-later': gs.view !== 'menu' && gs.view !== 'lobby' && gs.view !== 'draft', 'gs-moon': gs.view === 'menu' && gsMenuStep === 'cpu', 'gs-dual': gs.view === 'menu' && gsMenuStep === 'top', 'gs-scoring-wide': gs.view === 'scoring' && !gsScoringRevealStage && !!gsScoringWinnerVictoryUrl && !gsScoringHeroFailed }">
+    <div class="gm-modal" :class="{ 'cosmic-pick-panel': gs.view === 'draft', 'gs-lacquer': gs.view !== 'draft', 'gs-later': gs.view !== 'menu' && gs.view !== 'lobby' && gs.view !== 'draft', 'gs-moon': gs.view === 'menu' && gsMenuStep === 'cpu', 'gs-dual': gs.view === 'menu' && gsMenuStep === 'top', 'gs-scoring-wide': gs.view === 'scoring' && !gsScoringRevealStage }">
       <div class="gm-header">
         <button class="back-to-top-btn" @click="confirmGoToTop">◀ トップ</button>
         <h2>
@@ -13668,12 +13704,31 @@
         <button class="gs-scoring-skip" @click.stop="gsSkipScoringReveal">演出をスキップ</button>
       </div>
       <!-- ===== 終戦・集計 ===== -->
-      <div v-else-if="gs.view === 'scoring'" class="gm-body gm-scoring" :class="{ 'has-hero': gsScoringWinnerVictoryUrl && !gsScoringHeroFailed }">
-        <!-- 1位のカミの勝利の一枚絵（読めなければ出さず、表だけにする） -->
-        <img v-if="gsScoringWinnerVictoryUrl && !gsScoringHeroFailed" class="gm-scoring-hero" :src="gsScoringWinnerVictoryUrl"
-             :alt="gsScoringWinnerKami ? fullName(gsScoringWinnerKami) : ''" draggable="false" @error="gsScoringHeroFailed = true">
-        <div class="gm-scoring-main">
-        <div class="gm-done-title">最終結果</div>
+      <div v-else-if="gs.view === 'scoring'" class="gm-body gm-scoring">
+        <!-- 1位だけを大きく見せる。右に1位のカミの勝利の一枚絵、左に1位の名前と星魂、その下に2〜4位のちびキャラ。
+             点数の内訳（勝利・デッキ・返還の棒）は「点数の内訳」を開いたときだけ、2〜4位の札の代わりに出す -->
+        <div class="gm-podium">
+          <div class="gm-podium-side">
+            <div class="gm-done-title">最終結果</div>
+            <div v-if="gsScoringWinnerRow && !gsScoringDetailsOpen" class="gm-podium-winner" :class="{ me: gsScoringWinnerRow.isMe }">
+              <span class="gm-podium-rank">1<small>位</small></span>
+              <span class="gm-podium-name">{{ gsScoringWinnerRow.name }}<span v-if="gsScoringWinnerRow.isMe" class="gm-you">あなた</span></span>
+              <span class="gm-podium-kami">{{ gsScoringWinnerRow.kamiName }}</span>
+              <span class="gm-podium-total"><small>星魂</small>{{ gsScoringWinnerRow.total }}</span>
+            </div>
+            <ol v-if="!gsScoringDetailsOpen && gsScoreRows.length > 1" class="gm-podium-others">
+              <li v-for="(row, i) in gsScoreRows.slice(1)" :key="'podium' + row.seat" class="gm-podium-card"
+                  :class="['mood-' + row.mood, { me: row.isMe }]" :style="{ '--row-i': i }">
+                <span class="gm-rank-badge" :class="'r' + row.rank">{{ row.rank }}</span>
+                <span class="gm-podium-chibi"><img v-if="row.chibi" :src="row.chibi" alt="" draggable="false"></span>
+                <span class="gm-podium-card-who">
+                  <span class="gm-podium-card-name">{{ row.name }}<span v-if="row.isMe" class="gm-you">あなた</span></span>
+                  <span class="gm-podium-card-kami">{{ row.kamiCard ? row.kamiCard.name : row.kamiName }}</span>
+                  <span class="gm-podium-card-total"><small>星魂</small>{{ row.total }}</span>
+                </span>
+              </li>
+            </ol>
+            <div v-if="gsScoringDetailsOpen" class="gm-podium-details">
         <!-- 星魂＝勝利（1勝10点）＋デッキの返還値＋返還した星魂。上の式と同じ色で棒を塗り分け、稼ぎ方の違いを長さで見せる -->
         <div class="gm-score-formula" aria-hidden="true">
           <span class="c-win"><i></i>勝利<small>1勝10点</small></span><b>＋</b>
@@ -13701,6 +13756,13 @@
             <span class="gm-score-total">{{ row.total }}</span>
           </li>
         </ol>
+            </div>
+          </div>
+          <!-- 1位のカミの勝利の一枚絵。読めなければ神託の儀の縦長の絵にする -->
+          <img v-if="gsScoringWinnerKami" class="gm-scoring-hero" :class="{ 'is-fallback': gsScoringHeroFailed || !gsScoringWinnerVictoryUrl }"
+               :src="(!gsScoringHeroFailed && gsScoringWinnerVictoryUrl) || kamiSelectionIllustrationUrl(gsScoringWinnerKami)"
+               :alt="fullName(gsScoringWinnerKami)" draggable="false" @error="gsScoringHeroFailed = true">
+        </div>
         <!-- 他プレイヤーのデッキ確認（CPU・人間問わず。順位には含めないが、何を取っていたかを見られる） -->
         <div v-if="gsOtherDeckViewSeats.length" class="gm-cpu-deck-section">
           <div class="gm-cpu-deck-buttons" role="group" aria-label="ほかのプレイヤーのデッキ">
@@ -13732,9 +13794,10 @@
           </div>
         </div>
         <div class="gm-lobby-actions">
+          <button type="button" class="gm-btn" :aria-expanded="gsScoringDetailsOpen ? 'true' : 'false'"
+                  @click="_sfxPlay(gsScoringDetailsOpen ? 'cancel' : 'menuselect'); gsScoringDetailsOpen = !gsScoringDetailsOpen">点数の内訳<span class="gm-details-caret" aria-hidden="true">{{ gsScoringDetailsOpen ? '▴' : '▾' }}</span></button>
           <button class="gm-btn" @click="gsPeekDeck">デッキを確認</button>
           <button class="gm-btn gm-btn-primary" @click="gsFinish">終了する</button>
-        </div>
         </div>
       </div>
 
@@ -16234,7 +16297,8 @@ new Vue({
     gsDeepenAction: null,     // 深化の刻で選択中のアクション: null(=メニュー) | 'reflect' | 'fusion' | 'bloom'
     gsCpuDeckViewSeat: null,  // 終戦画面で表示中の他プレイヤー（CPU・人間問わず）デッキの席番号（null=非表示）
     gsDraftHoverCard: null, // 選別の儀でマウスを乗せているカード（取ったら増える返還値を上の帯に出す）
-    gsScoringHeroFailed: false, // 最終結果の勝利の一枚絵が読めなかったとき（表だけにする）
+    gsScoringHeroFailed: false, // 最終結果の勝利の一枚絵が読めなかったとき（神託の儀の絵にする）
+    gsScoringDetailsOpen: false, // 最終結果で点数の内訳（棒の表）を開いているか
     gsScoringRevealStage: null, // 終戦画面の演出ステージ：null(通常/結果表を表示) | 'announce'(黒背景「今回の勝者は…」) | 'kami'(優勝者のカミアップ)
   },
   computed: {
@@ -35392,6 +35456,7 @@ new Vue({
       if (this.gsScoringRevealStage) return; // 二重起動防止
       const revealId = this._gsScoringRevealId = (this._gsScoringRevealId || 0) + 1;
       this.gsScoringHeroFailed = false;
+      this.gsScoringDetailsOpen = false;
       this.gsScoringRevealStage = 'announce';
       this._sfxPlay('endofwar', 1.6);
       await new Promise(r => setTimeout(r, 2400));
