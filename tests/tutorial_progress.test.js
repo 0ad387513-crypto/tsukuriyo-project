@@ -880,6 +880,7 @@ test("the full-screen genesis image appears only during speech before the origin
   const art=components['divine-skill-art'];
   assert.match(art.template,/stage === 'cutin' && effect.index === 2/);
   assert.equal((art.template.match(/class="genesis-hero"/g)||[]).length,1);
+  assert.match(art.template, /v-if="effect.palm" class="genesis-hero uzume-portrait"[\s\S]*?<\/svg>\s*<img v-else class="genesis-hero"/);
   assert.doesNotMatch(art.template,/susanoo-resolve-scene/,'Susanoo does not repeat his character image after the voice');
   assert.match(art.template,/susanoo-sword-arrival/);
   const layout={origin:{x:640,y:620},enemy:{left:150,top:140,width:950,height:140},friendly:{left:150,top:390,width:950,height:140}};
@@ -996,14 +997,14 @@ test('Orochi gathers eight seals into the same ability mark on either side', () 
   assert.match(html,/divine-orochi-seal-arrival/);
 });
 
-test("Orochi uses one unified dark scene for the face and eight dragons after the approved cut-in", () => {
-  const {divineSkillTheme,divineSkillAssetUrls,divineOrochiMaskFragments,DIVINE_OROCHI_DARK_PORTRAIT,DIVINE_OROCHI_DARK_MASK,DIVINE_OROCHI_MASKED_SCENE,DIVINE_OROCHI_MASK_OVERLAY}=require('../divine_effects.js');
+test("Orochi shows the masked cut-in, then the mask breaks into the face and eight dragons", () => {
+  const {divineSkillTheme,divineSkillAssetUrls,divineOrochiMaskFragments,DIVINE_SKILL_CUTINS,DIVINE_OROCHI_MASKED_SCENE}=require('../divine_effects.js');
   const theme=divineSkillTheme({no:10},2), assets=divineSkillAssetUrls({no:10});
-  assert.equal(theme.sealedCutin,null);
-  assert.equal(theme.cutin,'kami_cutin/orochi-no-paper-6d3cd5f796d0.webp');
-  assert.ok(!assets.includes(DIVINE_OROCHI_MASKED_SCENE));
-  assert.ok(!assets.includes(DIVINE_OROCHI_MASK_OVERLAY));
-  for(const file of [theme.cutin,DIVINE_OROCHI_DARK_PORTRAIT,DIVINE_OROCHI_DARK_MASK]) {
+  assert.equal(theme.sealedCutin,DIVINE_OROCHI_MASKED_SCENE);
+  assert.equal(theme.cutin,DIVINE_SKILL_CUTINS['10']);
+  assert.ok(/orochi-kuro-/.test(theme.cutin));
+  for(const file of [...theme.impactLayers]) assert.ok(fs.statSync(path.join(__dirname,'..',file)).size<=300000,file);
+  for(const file of [theme.cutin,DIVINE_OROCHI_MASKED_SCENE]) {
     assert.ok(assets.includes(file));
     assert.ok(fs.statSync(path.join(__dirname,'..',file)).size<=300000);
   }
@@ -1014,6 +1015,8 @@ test("Orochi uses one unified dark scene for the face and eight dragons after th
   assert.equal(new Set(fragments.map(s=>s['--fragment-x']+','+s['--fragment-y'])).size,8);
   const components={};
   Function('Vue',fs.readFileSync(path.join(__dirname,'..','divine_effects.js'),'utf8'))({component(name,definition){components[name]=definition}});
+  assert.ok(components['genesis-impact']);
+  assert.match(components['divine-skill-art'].template,/<genesis-impact v-if="stage==='closeup' && effect.index===2"/);
   assert.match(components['divine-skill-art'].template,/orochi-mask-cracks/);
   assert.match(components['divine-skill-art'].template,/orochi-mask-fragment/);
   assert.match(components['divine-skill-art'].template,/orochi-dark-portrait" :src="orochiDarkPortrait"/);

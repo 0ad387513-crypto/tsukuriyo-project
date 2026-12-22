@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（2026-09-26 時点）
 
+## Claude 追記：v1.15.635（2026-12-22）
+
+- ChatGPT（Codex）が大元のフォルダ（10月の v1.15.456 の上、未コミット）で作った創世神技の決め絵・カットイン・オープニングの水墨画を、本番 v1.15.617 の上に3者の比較で合わせて公開。元は D:/tsukuriyo-backup/2026-12-13 との差分。
+- オロチ：演出（仮面の接写→ひび割れ→素顔と八頭の龍）・カットイン・神技の目元・敗北の絵・素顔のエモート（OROCHI_UNMASKED_EMOTE_ATLAS）は ChatGPT の新しい黒衣の版。ちびキャラと封印中のエモートは本番の仮面の版（four-corners / masked）を残した。10月の本番の黒い演出（orochi-dark-*）は、創世神技の接写が genesis-impact に替わったため使われない。
+- 神技の目元は本番の DIVINE_SKILL1_EYES（全カミ新版）を使い、divineSkill1EyeUrl は10番だけ orochi-kuro-eyes を返す。
+- ChatGPT の「orochi-ivory」フィルター（古い札の仮面の絵の肌の色を直すもの）は、本番の絵が10月に黒い仮面に描き直されているため入れていない。
+- 大元のフォルダの作業ツリーはそのまま（未コミットの古い変更が残っている）。.voice-release の v1.15.618〜634 は未公開のまま。次に公開するときは、この版の上に載せ直して版を上げる。
+- 全351テスト成功。tools/genesis-preview/frame.html で10柱の見せ場、ゲーム画面でオープニング8場面とエラー0件を確認。
+
 ## Claude 追記：カードボイスの音声作成ツール（2026-10-09）
 
 - scripts/generate_card_voices_elevenlabs.js を追加（cast / status / design / pick / lines / release / bundle）。台本は tools/voice-script/card_voice_script.json・card_voice_pairs.json（正本はメンバー共有ページ。Claude が取り込む）、キャストは card_voice_cast.json（90人、うち新しい声81人・カミの声9人、台詞422本）。

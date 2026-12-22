@@ -2274,29 +2274,34 @@
     color: #dfe3ed; background: #20232c; cursor: pointer;
   }
   .genesis-story-skip:hover, .genesis-story-skip:focus-visible { border-color: #d8b464; color: #fff4cf; }
-  .genesis-story-media { position: relative; min-height: 0; overflow: hidden; background: #050505; cursor: pointer; }
+  .genesis-story-media {
+    position: relative; min-height: 0; overflow: hidden; background: #0d0b08; cursor: pointer;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr);
+  }
   .genesis-story-media:focus-visible { outline: 3px solid #d8b464; outline-offset: -3px; }
-  .genesis-story-figure { position: absolute; inset: 0; margin: 0; overflow: hidden; }
+  .genesis-story-figure { position: relative; grid-area: 1 / 1; min-width: 0; min-height: 0; margin: 0; overflow: hidden; }
   .genesis-story-image {
-    width: 110%; max-width: none; height: 100%; display: block; object-fit: cover; object-position: center;
+    width: 110%; max-width: none; height: 100%; display: block; object-fit: contain; object-position: center;
     will-change: transform;
     animation: genesisStoryPan linear both;
   }
+  /* 九柱の場面は端の剣先や鎌を残し、横移動の代わりに少しずつ寄る。 */
+  .genesis-story-image.full-cast { width: 100%; animation-name: genesisStoryFocus; }
+  @keyframes genesisStoryFocus { from { transform: scale(1); } to { transform: scale(1.018); } }
   .genesis-story-image.paused { animation-play-state: paused; }
   .genesis-story-figure::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
-    box-shadow: inset 0 0 90px 26px rgba(0,0,0,.58);
-    background: linear-gradient(180deg, rgba(0,0,0,.05) 55%, rgba(0,0,0,.44));
+    box-shadow: inset 0 0 32px rgba(13,11,8,.24);
   }
   @keyframes genesisStoryPan {
     from { transform: translate3d(0,0,0) scale(1.005); }
     to { transform: translate3d(-9.091%,0,0) scale(1.005); }
   }
   .genesis-story-copy {
-    position: absolute; z-index: 3; left: 0; right: 0; bottom: 0;
-    padding: clamp(56px, 8vh, 92px) clamp(40px, 8vw, 150px) clamp(42px, 6vh, 68px);
+    grid-area: 2 / 1; min-width: 0; z-index: 3;
+    padding: clamp(10px, 1.6vh, 20px) clamp(30px, 6vw, 108px);
     text-align: center;
-    background: linear-gradient(180deg, transparent 0%, rgba(4,4,6,.62) 24%, rgba(4,4,6,.94) 100%);
+    background: #0d0b08;
     pointer-events: none;
   }
   .genesis-story-text {
@@ -2315,13 +2320,13 @@
     .genesis-story-shell { width: 100vw; height: 100dvh; min-height: 440px; border: 0; border-radius: 0; }
     .genesis-story-header { flex-wrap: wrap; }
     .genesis-story-mark { font-size: 12px; letter-spacing: .12em; }
-    .genesis-story-copy { padding: 70px 34px 32px; }
+    .genesis-story-copy { padding: 10px 18px 18px; }
     .genesis-story-text { min-height: 6.8em; font-size: clamp(15px, 3.8vw, 18px); line-height: 1.72; }
     .genesis-story-auto-status { order: 2; flex: 1 0 100%; min-width: 120px; }
     .genesis-story-play-toggle, .genesis-story-next, .genesis-story-skip { padding-inline: 9px; font-size: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .genesis-story-image { animation: none; }
+    .genesis-story-image, .genesis-story-image.full-cast { width: 100%; animation: none; }
     .genesis-story-scene-enter-active, .genesis-story-scene-leave-active { transition-duration: .01ms; }
   }
   /* ===== モード詳細画面：TOPのモードタイルをクリックした遷移先（画像＋説明＋開始ボタン） ===== */
@@ -8595,10 +8600,10 @@
 <!-- 起動時の先読みは容量上限内に抑える。カードリストの画像は表示時に読み込む。 -->
 <link rel="preload" as="image" href="ui_decorations/title-key-visual-01f1e1f7c186.webp" fetchpriority="high">
 <link rel="preload" as="image" href="top_mode_icons/genesis4p-five-fingers-df93c8609ee0.webp" fetchpriority="high">
-<link rel="preload" as="image" href="genesis_story/01-five-regions.webp">
+<link rel="preload" as="image" href="genesis_story/01-five-regions-sumi-d9ac9af2e650.webp">
 <link rel="preload" as="image" href="top_mode_icons/construct2p-style-9f261d899256.webp" fetchpriority="high">
 <link rel="preload" as="image" href="top_mode_icons/shield2p-five-fingers-3c4f8dd71ac7.webp" fetchpriority="high">
-<link rel="stylesheet" href="divine_effects.css?v=20261011-orochi-fracture">
+<link rel="stylesheet" href="divine_effects.css?v=20261222-genesis">
 <link rel="stylesheet" href="kami_motion.css?v=20261014-pain-environments-v498">
 <link rel="stylesheet" href="field_card_frames.css?v=20261023-544b">
 </head>
@@ -9132,7 +9137,7 @@
         <transition name="genesis-story-scene">
           <figure class="genesis-story-figure" :key="genesisStoryScene.id">
             <img class="genesis-story-image"
-                 :class="{ paused: !genesisStoryPlaying }"
+                 :class="{ paused: !genesisStoryPlaying, 'full-cast': genesisStoryIndex >= 3 }"
                  :style="{ animationDuration: genesisStoryScene.duration + 'ms' }"
                  :src="genesisStoryScene.image"
                  :alt="genesisStoryScene.alt"
@@ -13865,7 +13870,7 @@
 <script src="field_card_art.js?v=20261010"></script>
 <script src="field_card_frames.js?v=20261023-544b"></script>
 <script src="card_voice_core.js"></script>
-<script src="divine_effects.js?v=20261011-skill1-eyes"></script>
+<script src="divine_effects.js?v=20261222-genesis"></script>
 <script src="kami_motion.js?v=20261014-pain-environments-v498"></script>
 <script src="firebase.js"></script>
 <script src="sync_core.js"></script>
@@ -14606,7 +14611,7 @@ const KAMI_EMOTE_ICONS = Object.freeze({
   '9': 'emote_icons/tsukuyomi-emoteAtlas-af669750f9ed.webp',
   '10': 'emote_icons/yamata-no-orochi-masked-emoteAtlas-6ea7c7906698.webp',
 });
-const OROCHI_UNMASKED_EMOTE_ATLAS = 'emote_icons/yamata-no-orochi-emoteAtlas-7a31cf6e15ee.webp';
+const OROCHI_UNMASKED_EMOTE_ATLAS = 'emote_icons/orochi-kuro-685bd7277d26.webp';
 function emoteIconStyle(kamiNo, key, variant = 'normal') {
   const url = String(kamiNo) === '10' && variant === 'unmasked' ? OROCHI_UNMASKED_EMOTE_ATLAS : KAMI_EMOTE_ICONS[String(kamiNo)];
   const i = EMOTE_TYPES.findIndex(t => t.key === key);
@@ -15324,49 +15329,49 @@ const GENESIS_STORY_TOTAL_DURATION_MS = GENESIS_STORY_SCENE_DURATIONS_MS.reduce(
 const GENESIS_STORY_SCENES = Object.freeze([
   Object.freeze({
     id: 'five-regions', duration: GENESIS_STORY_SCENE_DURATIONS_MS[0],
-    image: 'genesis_story/01-five-regions.webp',
+    image: 'genesis_story/01-five-regions-sumi-d9ac9af2e650.webp',
     alt: '忍者、侍、人獣、神使、妖怪の五種族が別々の土地で暮らす世界を描いた水墨画',
     text: 'かつて、この星には五つの種族がいた。忍者、侍、人獣、神使、妖怪は、それぞれの邦を築き、同じ言葉を交わしながらも隔たった土地で暮らしていた。'
   }),
   Object.freeze({
     id: 'dragon-awakens', duration: GENESIS_STORY_SCENE_DURATIONS_MS[1],
-    image: 'genesis_story/02-dragon-awakens.webp',
-    alt: '何の前触れもなく、空と大地と海を埋めるように突然現れた多種多様な龍群の水墨画',
+    image: 'genesis_story/02-dragon-awakens-sumi-1873d2876d55.webp',
+    alt: '黒雲と荒波の間から赤い目の龍群が現れ、城下を見下ろす水墨画',
     text: 'だが、穏やかな時代は突然終わる。何の前触れもなく無数の龍が現れ、その咆哮が星を震わせた。'
   }),
   Object.freeze({
     id: 'world-falls', duration: GENESIS_STORY_SCENE_DURATIONS_MS[2],
-    image: 'genesis_story/03-world-falls.webp',
+    image: 'genesis_story/03-world-falls-sumi-b4cf067140bd.webp',
     alt: '空と海と大地を埋め尽くす龍群が、五種族の邦を滅ぼす様子を描いた水墨画',
     text: '龍群は空、海、大地から五つの邦へ押し寄せた。町も森も城も社も破壊され、五つの種族は同じ滅びへ呑み込まれた。'
   }),
   Object.freeze({
     id: 'kami-battle', duration: GENESIS_STORY_SCENE_DURATIONS_MS[3],
-    image: 'genesis_story/op-0-op-c6f7dbcb47b7.webp',
-    alt: '異なる色と力をまとう九柱のカミが、世界を覆う龍群に立ち向かう水墨画',
+    image: 'genesis_story/04-kami-battle-sumi-6383ba57f979.webp',
+    alt: 'タケミカヅチが七支の剣を、ツクヨミが大鎌を構え、九柱のカミが龍群に立ち向かう水墨画',
     text: '滅びの淵に、九柱のカミが現れた。古い伝承の中だけに存在すると信じられていた彼らは、人々を守るため龍群との戦いへ身を投じた。'
   }),
   Object.freeze({
     id: 'empty-victory', duration: GENESIS_STORY_SCENE_DURATIONS_MS[4],
-    image: 'genesis_story/op-1-op-d1732c6ff49e.webp',
+    image: 'genesis_story/05-empty-victory-sumi-e416061cea26.webp',
     alt: '滅びた邦々を見下ろし、勝利の空しさに立ち尽くす九柱のカミを描いた水墨画',
     text: '長い死闘の末、九柱は龍群を討ち滅ぼした。だが、人々も町も失われ、静まり返った星には傷ついたカミだけが残された。'
   }),
   Object.freeze({
     id: 'legacy-found', duration: GENESIS_STORY_SCENE_DURATIONS_MS[5],
-    image: 'genesis_story/op-2-op-650e165e2d7b.webp',
+    image: 'genesis_story/06-legacy-found-sumi-0d8a9c7354f4.webp',
     alt: '廃墟の中で輝く巨大な結晶と、それを取り囲む九柱のカミを描いた水墨画',
     text: '滅びた大地に、光を宿す結晶が残っていた。そこには失われた命の記憶と未来への願いがあり、カミたちはそれをレガシーと名付けた。'
   }),
   Object.freeze({
     id: 'legacy-council', duration: GENESIS_STORY_SCENE_DURATIONS_MS[6],
-    image: 'genesis_story/op-3-op-8841893cee04.webp',
+    image: 'genesis_story/07-legacy-council-sumi-5dc184c41303.webp',
     alt: '円形の議事場に集い、星の記憶の使い道を議論する九柱のカミを描いた水墨画',
     text: 'カミたちはレガシーで新たな世界を創ろうとした。しかし、何を蘇らせ、どのような世界を創るか、九柱の答えは一つにならなかった。'
   }),
   Object.freeze({
     id: 'genesis-decision', duration: GENESIS_STORY_SCENE_DURATIONS_MS[7],
-    image: 'genesis_story/op-4-op-4a633f2fb22c.webp',
+    image: 'genesis_story/08-genesis-decision-sumi-b72b31909c8d.webp',
     alt: '廃墟を背にそれぞれの理念を掲げ、別々の高台で向かい合う九柱のカミを描いた水墨画',
     text: '次の世界を決められるのはカミだけだった。九柱は自らの理念を信じ、創世を担う者を戦いで定める。星の未来を懸けた創世決戦が始まろうとしていた。'
   }),
@@ -21263,7 +21268,8 @@ new Vue({
     // カミの神技・創世神技の演出素材の一覧（実際に登場するカミの分だけ先読みするため）
     _kamiVisualUrls(kami) {
       if (!kami || !/^(?:[1-9]|10)$/.test(String(kami.no))) return [];
-      return [`kami_cutin/${kami.no}.webp`, divineSkill1EyeUrl(kami), ...divineSkillAssetUrls(kami), KAMI_EMOTE_ICONS[String(kami.no)], ...(String(kami.no) === '10' ? [OROCHI_UNMASKED_EMOTE_ATLAS] : []), ...kamiMotionUrls(kami.no)].filter(Boolean);
+      // 10番の固定ファイルは旧衣装のため先読みしない。
+      return [String(kami.no) === '10' ? null : `kami_cutin/${kami.no}.webp`, divineSkill1EyeUrl(kami), ...divineSkillAssetUrls(kami), KAMI_EMOTE_ICONS[String(kami.no)], ...(String(kami.no) === '10' ? [OROCHI_UNMASKED_EMOTE_ATLAS] : []), ...kamiMotionUrls(kami.no)].filter(Boolean);
     },
     /* 画像の読み込み係。画面に今すぐ必要な画像（ロード画面・ピック中の束）を先に、4本ずつ読む。
        裏で用意しておく画像（カミの演出素材・ドラフトで出うるカード）は、今すぐ必要な画像が無いときだけ1本ずつ読み、
@@ -23125,7 +23131,7 @@ new Vue({
         dedicatedArt: true,
         writerSide,
         phase: 'portrait',
-        animationDuration: String(kami && kami.no) === '7' ? 4300 : (String(kami && kami.no) === '10' || String(kami && kami.no) === '6') ? 4200 : 2400,
+        animationDuration: String(kami && kami.no) === '3' ? 3600 : String(kami && kami.no) === '7' ? 4300 : (String(kami && kami.no) === '10' || String(kami && kami.no) === '6') ? 4200 : 2400,
         awakeningDuration: 3000,
         layout: typeof this._battleDivineStageLayout === 'function' ? this._battleDivineStageLayout(writerSide) : null,
         swordLanding: String(kami && kami.no) === '1' && typeof this._battleSusanooMarkRect === 'function' ? this._battleSusanooMarkRect(writerSide) : null,
@@ -23150,6 +23156,12 @@ new Vue({
       const presentation = this.battleSkillCloseup;
       // スサノオだけ、台詞の終了後に顔へ寄って開眼してから盤面の演出へ進む。
       const phases = [{ name: 'portrait', duration: 1800 }];
+      // 決め絵は発動が確定した一柱分だけ、台詞中に既存の読み込み枠で用意する。
+      if (effect.impactArt && !reducedMotion && this.battleAnimationSpeed !== 'minimal' && typeof this._assetImage === 'function') {
+        if (effect.palm) this._assetImage(effect.palm);
+        this._assetImage(effect.impactArt);
+        for (const url of effect.impactLayers || []) this._assetImage(url);
+      }
       if (effect.awakening && this.battleAnimationSpeed !== 'minimal' && !reducedMotion) phases.push({name:'awakening',duration:presentation.awakeningDuration});
       phases.push({ name: 'animation', duration: presentation.animationDuration });
       if (effect.kamiNo === '10' && this.battleAnimationSpeed !== 'minimal' && !reducedMotion) phases.push({name:'sealArrival',duration:1200});
@@ -23215,8 +23227,9 @@ new Vue({
     },
     /* 神技：現行デザインの目元専用WebPを使用。読み込み失敗時も現行の通常イラストへ戻す。 */
     async _battleShowSkill1Closeup(kami, skillName) {
+      const sigil = divineSkillTheme(kami, 1);
       this.battleSkillCloseup = {
-        sigil: divineSkillTheme(kami, 1),
+        sigil,
         mode: 'skill1',
         imgUrl: divineSkill1EyeUrl(kami),
         fallbackStage: 0, // 0=現行の目元専用画像 1=現行の通常イラスト
@@ -23254,8 +23267,9 @@ new Vue({
     /* 神技カットイン画像の読み込み失敗時のフォールバック。創世神技は webp→png→従来イラストの順、
        神技は 目アップ専用→創世神技用の顔アップ(webp→png)→従来イラストの順に試す */
     async _battleShowOrochiSealFourCutin(kami) {
+      const effect = divineSkillTheme(kami, 1);
       this.battleSkillCloseup = {
-        effect: divineSkillTheme(kami, 1),
+        effect,
         mode: 'orochi-seal-four', imgUrl: divineSkill1EyeUrl(kami), fallbackStage: 0,
         kami, kamiNickname: kami.nickname || '', kamiName: kami.name || 'ヤマタノオロチ',
         skillName: '四岐龍胤（封印四解放）', line: this._battleEmoteLineFor(kami, 'skill1'), _shownAt: Date.now(),
@@ -23285,6 +23299,12 @@ new Vue({
         c.fallbackStage++;
         return;
       }
+      // 10番の固定ファイルは旧衣装のため、読み込み失敗時にも経由させない。
+      if (String(c.kami.no)==='10') {
+        if (!c.fallbackStage) { c.fallbackStage=1; c.imgUrl=DIVINE_OROCHI_UNIFIED_SCENE; }
+        else if (c.fallbackStage===1) { c.fallbackStage=2; c.imgUrl=this.kamiIllustrationUrl(c.kami); }
+        return;
+      }
       if (c.dedicatedArt || c.mode === 'orochi-skill2') {
         if (c.fallbackStage === 0) { c.fallbackStage = 1; c.imgUrl = `kami_cutin/${c.kami.no}.webp`; return; }
         if (c.fallbackStage === 1) { c.fallbackStage = 2; c.imgUrl = `kami_cutin/${c.kami.no}.png`; return; }
@@ -23305,6 +23325,7 @@ new Vue({
     battleResultPortraitUrl(kami, expression = 'normal') {
       if (!kami) return '';
       if (expression === 'defeat') {
+        if (String(kami.no)==='10') return 'divine_assets/orochi-kuro-loss-bc3d77bc2b2f.webp';
         const file = this.findKamiIllustFile(kami);
         if (file && file.name) {
           return assetUrl(`kami_illustrations/defeat/${file.name}`);
@@ -23323,7 +23344,7 @@ new Vue({
       if (img.dataset.fallback !== 'cutin') {
         img.dataset.fallback = 'cutin';
         img.onerror = null;
-        img.src = `kami_cutin/${kami.no}.webp`;
+        img.src = String(kami.no)==='10' ? DIVINE_OROCHI_UNIFIED_SCENE : `kami_cutin/${kami.no}.webp`;
       }
     },
     /* 旧勝利画面のカミ画像：カットイン(webp)→カットイン(png)→従来イラストの順にフォールバック */
@@ -23333,7 +23354,7 @@ new Vue({
       if (!kami || !img) return;
       if (img.dataset.fallback !== 'png') {
         img.dataset.fallback = 'png';
-        img.src = `kami_cutin/${kami.no}.png`;
+        img.src = String(kami.no)==='10' ? DIVINE_OROCHI_UNIFIED_SCENE : `kami_cutin/${kami.no}.png`;
       } else if (img.dataset.fallback !== 'illustration') {
         img.dataset.fallback = 'illustration';
         img.onerror = null;
@@ -23348,7 +23369,7 @@ new Vue({
       if (!kami || !img) return;
       if (img.dataset.fallback !== 'png') {
         img.dataset.fallback = 'png';
-        img.src = `kami_cutin/${kami.no}.png`;
+        img.src = String(kami.no)==='10' ? DIVINE_OROCHI_UNIFIED_SCENE : `kami_cutin/${kami.no}.png`;
       } else if (img.dataset.fallback !== 'illustration') {
         img.dataset.fallback = 'illustration';
         img.onerror = null;

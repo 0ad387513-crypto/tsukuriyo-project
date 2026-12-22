@@ -10,6 +10,80 @@ const nodeVm = require("node:vm");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
+test("創世神技の発動絵は全十柱で異なり、オロチだけ既存のカットインを共用する", () => {
+  const { divineSkillTheme, divineSkillAssetUrls } = require("../divine_effects.js");
+  const assets = Object.values(JSON.parse(fs.readFileSync(path.join(root,"optimized_assets.json"),"utf8")));
+  const scenes = new Set();
+  for(let no=1; no<=10; no++){
+    assert.equal(divineSkillTheme({no},1).impactArt, null);
+    const url = divineSkillTheme({no},2).impactArt;
+    const asset = assets.find(a => a.file===url);
+    assert.ok(asset && asset.profile===(no===10?"cutin":"scene") && asset.width*9===asset.height*16, url);
+    const hash = crypto.createHash("sha256").update(fs.readFileSync(path.join(root,url))).digest("hex");
+    assert.ok(url.endsWith("-"+hash.slice(0,12)+".webp"), url);
+    scenes.add(url);
+  }
+  assert.equal(scenes.size,10);
+  for(let no=1; no<=10; no++){
+    const preload=divineSkillAssetUrls({no});
+    const shared=preload.filter(f=>scenes.has(f));
+    assert.deepEqual(shared,no===10?[divineSkillTheme({no},2).cutin]:[]);
+    const poses=preload.filter(f=>/okuninushi-(flight|leap)-/.test(f));
+    assert.equal(poses.length,no===3?2:0);
+    for(const url of poses) assert.deepEqual(assets.find(a=>a.file===url).grid,[2,2]);
+  }
+});
+
+test("創世神技の追加素材は該当するカミの発動時だけ使用する", () => {
+  const { divineSkillTheme } = require("../divine_effects.js");
+  const assets = Object.values(JSON.parse(fs.readFileSync(path.join(root,"optimized_assets.json"),"utf8")));
+  const sizes = {3:6,6:3,7:2,8:2,9:1,10:1};
+  for(let no=1;no<=10;no++){
+    assert.deepEqual(divineSkillTheme({no},1).impactLayers,[]);
+    const {impactLayers,impactArt}=divineSkillTheme({no},2);
+    assert.equal(impactLayers.length,sizes[no]||0);
+    assert.equal(new Set([impactArt,...impactLayers]).size,impactLayers.length+1);
+    for(const file of impactLayers){
+      const bytes=fs.readFileSync(path.join(root,file));
+      const hash=crypto.createHash("sha256").update(bytes).digest("hex");
+      assert.ok(file.endsWith("-"+hash.slice(0,12)+".webp"),file);
+      const asset=assets.find(a=>a.file===file);
+      assert.ok(asset && bytes.length<=asset.maxBytes,file);
+      if(/grove-(wolf|stag|boar)/.test(file))assert.deepEqual(asset.grid,[2,2]);
+    }
+    if(no===9)assert.match(impactLayers[0],/tsukuyomi-wave/);
+    if(no===10){
+      const fx=require("../divine_effects.js");
+      assert.equal(impactArt,fx.DIVINE_OROCHI_UNIFIED_SCENE);
+      assert.match(impactLayers[0],/orochi-kuro-fracture/);
+      assert.ok(!fx.divineSkillAssetUrls({no}).includes(impactLayers[0]));
+      const preload=fx.divineSkillAssetUrls({no});
+      assert.ok(preload.includes(fx.DIVINE_OROCHI_MASKED_SCENE));
+      assert.deepEqual(preload.filter(url=>url.includes('orochi-kuro-mask-')),[fx.DIVINE_OROCHI_MASKED_SCENE]);
+    }
+  }
+});
+
+test("オロチの神技・創世神技・敗北・素顔のエモートは新しい黒衣の絵を使う（ちびキャラと封印中のエモートは仮面の版）", () => {
+  const fx = require("../divine_effects.js");
+  const kami = {no:10};
+  const full = fx.divineSkillTheme(kami,2);
+  const eyes = fx.divineSkillTheme(kami,1).eyes;
+  const loss = appMethod("battleResultPortraitUrl","kami,expression").call({},kami,"defeat");
+  const assets = JSON.parse(fs.readFileSync(path.join(root,"production_art.json"),"utf8")).assets;
+  const current = group => assets.find(e=>e.group===group && e.slug==="yamata-no-orochi").file;
+  assert.equal(full.cutin,current("cutin"));
+  assert.ok(html.includes(current("chibi")));
+  assert.ok(html.includes(current("emotes")));
+  assert.ok(!html.includes('yamata-no-orochi-chibi.webp'));
+  const unmasked = html.match(/const OROCHI_UNMASKED_EMOTE_ATLAS = '([^']+)'/)[1];
+  for(const file of [unmasked,eyes,loss,full.cutin,full.sealedCutin,full.impactArt]){
+    const bytes = fs.readFileSync(path.join(root,file));
+    const hash = crypto.createHash("sha256").update(bytes).digest("hex");
+    assert.ok(file.includes("orochi-kuro-") && file.endsWith("-"+hash.slice(0,12)+".webp"),file);
+  }
+});
+
 test("approved production art retains its source bytes and is wired into every display group", () => {
   const record = JSON.parse(fs.readFileSync(path.join(root, 'production_art.json'), 'utf8'));
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'kami_illustrations/manifest.json'), 'utf8'));

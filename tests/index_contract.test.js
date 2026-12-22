@@ -468,6 +468,7 @@ test("battle opening, legacy readiness, Orochi cut-ins and scoring skip stay wir
   assert.match(html, /summon-piyopiyo/);
   assert.match(html, /legacy-action-both/);
   assert.match(html, /mode: 'orochi-seal-four', imgUrl: divineSkill1EyeUrl\(kami\)/);
+  assert.doesNotMatch(html, /kami_cutin_eyes\/10\.png|yamata-no-orochi-chibi\.webp/);
   assert.match(html, /orochi-skill2/);
   assert.match(html, /this\._sfxStop\('endofwar'\)/);
   assert.match(html, /gsSkipScoringReveal/);
@@ -514,7 +515,11 @@ test("Genesis mode opens an eight-scene illustrated world prologue", () => {
   assert.match(html, /const GENESIS_STORY_SCENE_DURATIONS_MS = Object\.freeze\(\[12000, 8000, 16000, 16000, 8000, 8000, 8000, 14000\]\)/);
   assert.match(html, /const GENESIS_STORY_TOTAL_DURATION_MS = GENESIS_STORY_SCENE_DURATIONS_MS\.reduce/);
   assert.equal((html.match(/duration: GENESIS_STORY_SCENE_DURATIONS_MS\[\d\]/g) || []).length, 8);
-  assert.match(html, /preload" as="image" href="genesis_story\/01-five-regions\.webp"/);
+  const scenes = Array.from(html.matchAll(/image: '(genesis_story\/[^']+\.webp)'/g), m => m[1]);
+  assert.equal(scenes.length, 8);
+  assert.ok(html.includes(`preload" as="image" href="${scenes[0]}"`));
+  assert.match(html, /'full-cast': genesisStoryIndex >= 3/);
+  assert.match(html, /\.genesis-story-image\.full-cast \{ width: 100%; animation-name: genesisStoryFocus/);
   assert.match(html, /width: 110%; max-width: none/);
   assert.match(html, /translate3d\(-9\.091%,0,0\)/);
   assert.doesNotMatch(html, /class="genesis-story-nav/);
@@ -525,21 +530,24 @@ test("Genesis mode opens an eight-scene illustrated world prologue", () => {
   assert.match(html, /\u4f55\u306e\u524d\u89e6\u308c\u3082\u306a\u304f/);
   assert.match(html, /\u53e4\u3044\u4f1d\u627f\u306e\u4e2d\u3060\u3051\u306b\u5b58\u5728\u3059\u308b/);
   assert.doesNotMatch(html, /\u7570\u306a\u308b\u8a00\u8449|\u516b\u3064\u306e\u9996|\u59cb\u539f\u306e\u9f8d/);
-  const root = path.join(__dirname, "..", "genesis_story");
-  const assets = [
-    "01-five-regions.webp",
-    "02-dragon-awakens.webp",
-    "03-world-falls.webp",
-    "op-0-op-c6f7dbcb47b7.webp",
-    "op-1-op-d1732c6ff49e.webp",
-    "op-2-op-650e165e2d7b.webp",
-    "op-3-op-8841893cee04.webp",
-    "op-4-op-4a633f2fb22c.webp",
-  ];
-  for (const asset of assets) {
-    assert.equal(fs.existsSync(path.join(root, asset)), true, `${asset} is missing`);
-    assert.match(html, new RegExp(`genesis_story/${asset.replace('.', '\\.')}`));
-  }
+  const root = path.join(__dirname, "..");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "optimized_assets.json"), "utf8"));
+  const preview = fs.readFileSync(path.join(root, "bgm/op-preview.html"), "utf8");
+  const previewImages = Array.from(preview.match(/const IMAGES = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g), m => `genesis_story/${m[1]}.webp`);
+  assert.deepEqual(previewImages, scenes);
+  const ids = ["five-regions", "dragon-awakens", "world-falls", "kami-battle",
+    "empty-victory", "legacy-found", "legacy-council", "genesis-decision"];
+  scenes.forEach((url, i) => {
+    const stem = `genesis_story/0${i + 1}-${ids[i]}-sumi`;
+    const info = manifest["import:" + stem];
+    const bytes = fs.readFileSync(path.join(root, url));
+    const hash = require("node:crypto").createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+    assert.equal(url, `${stem}-${hash}.webp`);
+    assert.equal(info.file, url);
+    assert.equal(info.bytes, bytes.length);
+    assert.ok(bytes.length <= 300000);
+    assert.deepEqual([info.width, info.height], [1600, 900]);
+  });
 });
 
 test("Genesis prologue synchronizes its dedicated non-looping BGM", () => {

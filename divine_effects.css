@@ -244,7 +244,7 @@
 @keyframes fx-thunder-spread {0%,24%{opacity:0;stroke-dashoffset:1} 29%{opacity:1;stroke-dashoffset:.6} 34%{opacity:.7;stroke-dashoffset:0} 36%{opacity:1} 39%{opacity:.25} 42%{opacity:.95} 47%{opacity:.4} 50%{opacity:.8} 55%,100%{opacity:0;stroke-dashoffset:0}}
 @keyframes fx-thunder-burst {0%,24%{opacity:0;scale:.1} 34%{opacity:.55;scale:1.2} 50%,100%{opacity:0;scale:2.5}}
 .divine-thunder .thunder-sword-travel {inset:auto;animation:fx-thunder-sword-landing var(--fx-duration) cubic-bezier(.22,.8,.25,1) both;filter:drop-shadow(0 0 9px #ffe78b)}
-@keyframes fx-thunder-sword-landing {0%,12%{opacity:0;transform:translate(-50%,-50%) translate(var(--sword-start-x),var(--sword-start-y)) scale(2.8)} 23%,46%{opacity:1;transform:translate(-50%,-50%) translate(var(--sword-start-x),var(--sword-start-y)) scale(2.8)} 66%,87%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes fx-thunder-sword-landing {0%,12%{opacity:0;transform:translate(-50%,-50%) translate(var(--sword-start-x),var(--sword-start-y)) scale(2.05)} 23%,46%{opacity:1;transform:translate(-50%,-50%) translate(var(--sword-start-x),var(--sword-start-y)) scale(2.05)} 66%,87%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
 
 /* 紫の巻物が両陣を覆い、覆いが消えたときに奪取先へカードを現す。 */
 .divine-script .divine-mist,.divine-script .divine-ground,.divine-script .divine-dust,.divine-script .divine-soft-flash {display:none}
@@ -423,7 +423,6 @@
 .genesis-sunrays { position:absolute; inset:-50%; background:repeating-conic-gradient(from 0deg at 50% 50%,#ffe8a820 0deg 3deg,transparent 3deg 20deg); animation:genesisSun var(--fx-duration) ease-out both; }
 .genesis-frozen-halo { position:absolute; inset:6% 12%; border:2px solid #b0e4ff99; box-shadow:inset 0 0 50px #90d0ff44; clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%); animation:genesisIce var(--fx-duration) ease-out both; }
 .genesis-eclipse { position:absolute; z-index:-1; left:50%; top:30%; width:70vh; height:70vh; border-radius:50%; background:#08020a; box-shadow:0 0 65px 15px #9e163e,0 0 110px #ec3c5355; transform:translate(-50%,-50%); animation:genesisEclipse var(--fx-duration) ease-out both; }
-.divine-dragon .genesis-hero { filter:drop-shadow(0 0 26px #c92855); object-position:66% center; } /* 元の絵では少女が右側にいるため、狭い画面でも顔を残す。 */
 .divine-flame .genesis-horizon { background:radial-gradient(ellipse at 50% 70%,#ff512755,#3c061944 55%,transparent); }
 .divine-dragon .genesis-horizon { background:radial-gradient(ellipse,#a9073044,#08010bed 78%); }
 @keyframes genesisEnter { from { opacity:0; scale:1.08; } to { opacity:1; scale:1; } }
@@ -566,3 +565,32 @@
 
 @media(max-width:600px){.susanoo-awakening-camera{animation-name:susanooFaceApproachNarrow}}
 @keyframes susanooFaceApproachNarrow {0%{transform:scale(1)} 23%,100%{transform:scale(1.6)}}
+
+/* 同じタイムラインで盤面側の効果と前景を同期。確認画面の一時停止にも追従する。 */
+.genesis-impact {
+  position:absolute; inset:0; z-index:12; width:100%; height:100%; object-fit:cover;
+  pointer-events:none; animation:genesisImpactClock var(--fx-duration) linear both;
+}
+@keyframes genesisImpactClock { from {opacity:.9999} to {opacity:1} }
+.divine-grove.divine-level-2.divine-stage-closeup { background:radial-gradient(ellipse at 48% 74%,#396634aa,#07190fdd 72%); }
+.genesis-cutin-exit-wrap:has(.divine-grove) .genesis-cutin-copy {
+  right:auto; width:43%; padding:3vh 1vw 3vh 3vw; text-align:left;
+  background:radial-gradient(ellipse at bottom left,#03130bf7 12%,#04140cbf 46%,transparent 72%);
+  text-shadow:0 2px 5px black,0 0 10px #001106,0 0 20px #001106;
+}
+@media (max-aspect-ratio: 4/3) {
+  .genesis-impact,.divine-grove .genesis-hero {object-fit:contain}
+  .genesis-cutin-exit-wrap:has(.divine-grove) .genesis-cutin-copy {width:100%;text-align:center;padding:1vh 4vw 2vh}
+}
+@media (prefers-reduced-motion:reduce) { .genesis-impact {display:none} }
+
+/* 布都御魂は剣先を下に固定し、移動する外枠は回さない。 */
+.divine-level-2.divine-thunder .thunder-sword {background-size:0 0 !important}
+.divine-level-2.divine-thunder .thunder-sword::before {
+  content:"";position:absolute;inset:0;background-image:inherit;background-position:center;
+  background-size:contain;background-repeat:no-repeat;transform:rotate(180deg)
+}
+
+/* 八頭の顔と四隅の玉を、狭い画面でも欠けさせない。 */
+.divine-dragon.divine-level-2 :is(.genesis-hero,.genesis-impact) {object-fit:contain;object-position:center;background:#030002}
+.divine-camellia .uzume-portrait {display:block;overflow:hidden}

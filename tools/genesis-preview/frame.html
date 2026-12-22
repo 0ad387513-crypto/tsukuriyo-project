@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><base href="../../">
+<title>創世神技の再生画面</title>
+<link rel="stylesheet" href="divine_effects.css?v=20261222-genesis">
+<style>
+html,body,#scene,.layer{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#091214 url(battle_fields/shinshi-5c77fe940805.webp) center/cover}
+#scene{background:linear-gradient(#05091465,#020811b0)}
+.layer{position:absolute;inset:0;pointer-events:none}
+.divine-dragon.divine-stage-closeup .divine-scene{position:absolute}
+</style></head><body>
+<div id="scene">
+  <div class="layer" v-if="stage" :key="serial">
+    <divine-scroll-transfer v-if="stage==='closeup' && no===5" :transfer="transfer" :duration="duration"></divine-scroll-transfer>
+    <divine-skill-art :effect="effect" :stage="stage" :duration="duration" :layout="layout"
+      :targets="targets" :survivors="survivors" :sword-landing="sword"></divine-skill-art>
+  </div>
+</div>
+<script src="vendor/vue-2.6.14.min.js"></script>
+<script src="divine_effects.js?v=20261222-genesis"></script>
+<script>
+const display = new Vue({
+  el:'#scene', data:{no:3,stage:'',duration:1800,serial:0},
+  computed:{
+    effect(){return divineSkillTheme({no:this.no},2)},
+    layout(){return {origin:{x:640,y:612},enemy:{left:50,top:108,width:1180,height:252},friendly:{left:50,top:382,width:1180,height:252}}},
+    targets(){
+      const card={kind:'card',left:577,top:216,width:126,height:175,image:'card_images/600/001.webp'};
+      if(this.no===7)return [card,{kind:'kami',left:580,top:45,width:120,height:120}];
+      if(this.no===4)return [Object.assign({},card,{left:886,top:408})];
+      return [];
+    },
+    survivors(){return [{left:405,top:146,width:126,height:176},{left:750,top:420,width:126,height:176}]},
+    transfer(){return {image:'card_images/600/001.webp',from:{left:577,top:118,width:126,height:175},to:{left:577,top:432,width:126,height:175}}},
+    sword(){return this.no===1?{left:256,top:515,width:80,height:80}:null}
+  }
+});
+let animations=[],requestId=0,position=0,impact;
+window.showTime=function(ms){
+  position=ms;
+  for(const anim of animations) anim.currentTime=ms;
+  if(impact && impact.art)paintGenesisImpact(impact.$el.getContext('2d'),display.effect.motif,impact.art,Math.min(1,ms/display.duration));
+};
+window.setShot=async function(no,stage,duration,ms){
+  const id=++requestId;
+  display.no=no;display.stage=stage;display.duration=duration;display.serial++;
+  animations=[];impact=null;position=ms;
+  await Vue.nextTick();
+  if(id!==requestId)return;
+  animations=document.getAnimations();
+  for(const a of animations)a.pause();
+  const art=display.$children.find(c=>c.$options.name==='divine-skill-art');
+  impact=art?.$children.find(c=>c.$options.name==='genesis-impact');
+  if(impact?.art){
+    cancelAnimationFrame(impact.impactFrame);
+    for(const im of impact.art) im.onload=()=>{if(id===requestId)window.showTime(position)};
+  }
+  window.showTime(position);
+};
+const cache=new Map();
+window.prepare=async function(no){
+  const theme=divineSkillTheme({no},2);
+  const urls=[theme.palm,theme.sealedCutin,theme.cutin,theme.impactArt,...theme.impactLayers,...divineSkillAssetUrls({no})].filter(Boolean);
+  const files=Array.from(new Set(urls));
+  const id=++requestId;
+  cache.clear();
+  async function loader(){
+    while(files.length && id===requestId){
+      const url=files.shift(),im=new Image();
+      cache.set(url,im);im.src=url;
+      await im.decode().catch(()=>{});
+    }
+  }
+  await Promise.all([loader(),loader(),loader(),loader()]);
+};
+</script></body></html>
