@@ -1,5 +1,11 @@
 # Claude → Codex 引き継ぎメモ（2026-09-26 時点）
 
+## Claude 追記：v1.15.644（2026-12-23）
+
+- カミ図鑑の「ちびキャラ」の項目を「優勝の絵・ちびキャラ」に改め、優勝の一枚絵（KAMI_VICTORY_ILLUST_FILES）と最終結果の3表情（KAMI_RESULT_CHIBI_FILES）を追加した（ユーザーの希望）。どちらも結果画面と同じ一覧を読むので、絵を差し替えれば図鑑にも反映される。
+- 拡大表示の並びは、優勝の絵 → 3表情 → ちびキャラ → エモート（kamiDexGallery・kamiDexChibiStart）。
+- 狭い画面で .gs-kami-info-layout の列が画面より広がり右側が切れていたので、minmax(0,1fr) にした。
+
 ## Claude 追記：v1.15.643（2026-12-23）
 
 - 最終結果のちびキャラに順位別の3表情（全10柱×3枚）を組み込んだ。原本は output/chatgpt-art-requests-20261215/順位別3表情_全10柱/（アメノウズメだけ 06_アメノウズメ_手の修正版.png）。同じフォルダの import_result_chibi.js で kami_chibi/result/ に切り出し、KAMI_RESULT_CHIBI_FILES に登録した。

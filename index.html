@@ -1799,6 +1799,28 @@
   .kami-dex-chibi-zoom figcaption { margin-top: 10px; color: #fff3c9; font-size: 15px; font-weight: 900; letter-spacing: .08em; }
   .kami-dex-chibi-zoom figcaption small { margin-left: 10px; color: #aab4c6; font-size: 12px; font-weight: 700; }
   .kami-dex-chibi-zoom:focus { outline: none; }
+  /* 優勝の絵（横長16:9）。絵の左側は文字を重ねるために暗いので、ゲームの優勝発表と同じく二つ名・名前・セリフを置く */
+  .kami-dex-victory-art { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 8px; container-type: inline-size; text-align: left; }
+  .kami-dex-victory-art img { display: block; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; filter: none; }
+  .kami-dex-victory-copy { position: absolute; left: 4cqw; top: 50%; width: 41cqw; transform: translateY(-50%); display: flex; flex-direction: column; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+  .kami-dex-victory-copy b { color: #ddd5c3; font-size: 2.2cqw; font-weight: 500; letter-spacing: .1em; }
+  .kami-dex-victory-copy strong { color: #ffe9b4; font-size: 5.6cqw; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+  .kami-dex-victory-copy em { margin-top: 1.4cqw; color: #f5ecd8; font-size: 2.2cqw; font-style: normal; line-height: 1.7; line-break: strict; word-break: auto-phrase; }
+  .kami-dex-victory-btn { display: block; width: 100%; max-width: 560px; margin-top: 10px; padding: 5px; border: 1px solid #343b4b; border-radius: 10px; background: rgba(12, 15, 23, .6); cursor: zoom-in; }
+  .kami-dex-victory-btn:hover { border-color: #e1c477; }
+  .kami-dex-victory-btn .kami-dex-victory-copy b { font-size: 3cqw; }
+  .kami-dex-victory-btn .kami-dex-victory-copy strong { font-size: 6.4cqw; }
+  .kami-dex-chibi-zoom .kami-dex-victory-art { width: min(1200px, calc(100vw - 168px), calc((100vh - 120px) * 16 / 9)); }
+  .kami-dex-chibi-zoom img.small-art { width: min(340px, 70vw, 60vh); }
+  .kami-dex-chibi-zoom.wide .kami-dex-zoom-nav.prev { left: 12px; }
+  .kami-dex-chibi-zoom.wide .kami-dex-zoom-nav.next { right: 12px; }
+  @media (max-width: 700px) {
+    .kami-dex-name-row { flex-wrap: wrap; }
+    .kami-dex-results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kami-dex-chibi-zoom .kami-dex-victory-art { width: calc(100vw - 24px); }
+    .kami-dex-chibi-zoom.wide { padding: 12px; }
+    .kami-dex-chibi-zoom.wide .kami-dex-zoom-nav { top: auto; bottom: 24px; transform: none; }
+  }
   .kami-dex-zoom-nav {
     position: fixed; top: 50%; transform: translateY(-50%); z-index: 1;
     width: 56px; height: 88px; border: 1px solid #85754f; border-radius: 12px; background: rgba(12, 15, 23, .85);
@@ -3913,7 +3935,7 @@
   @media (max-width:700px) {
     .gs-kami-info-overlay { padding:8px; }
     .gs-kami-info-panel { width:98vw; max-height:96vh; padding:15px; }
-    .gs-kami-info-layout { grid-template-columns:1fr; gap:16px; }
+    .gs-kami-info-layout { grid-template-columns:minmax(0,1fr); gap:16px; }
     .gs-kami-info-card-image { width:min(86vw,46vh,420px); margin:0 auto; }
     .gs-kami-info-name { font-size:clamp(18px,5.4vw,24px); }
     .gs-kami-info-nav { position:fixed; top:50%; width:40px; height:58px; font-size:25px; }
@@ -9100,11 +9122,33 @@
 
           <div class="gs-kami-info-section">
             <button type="button" class="kami-dex-fold" :aria-expanded="kamiDexShowChibis ? 'true' : 'false'" @click="kamiDexShowChibis = !kamiDexShowChibis">
-              ちびキャラ
+              優勝の絵・ちびキャラ
             </button>
+            <!-- 優勝の絵：創世決戦で優勝したときの一枚絵。押すと大きく見られる -->
+            <template v-if="kamiDexShowChibis && kamiDexVictory">
+              <div class="kami-dex-voice-subtitle">優勝の絵</div>
+              <button type="button" class="kami-dex-victory-btn" :aria-label="kamiDexKami.name + 'の優勝の絵を大きく見る'" @click="kamiDexOpenZoom(0)">
+                <span class="kami-dex-victory-art">
+                  <img :src="kamiDexVictory.file" alt="" loading="lazy" draggable="false">
+                  <span class="kami-dex-victory-copy"><b v-if="kamiDexKami.nickname">{{ kamiDexKami.nickname }}</b><strong>{{ kamiDexKami.name }}</strong></span>
+                </span>
+              </button>
+            </template>
+            <!-- 順位の表情：創世決戦の最終結果に出るちびキャラ -->
+            <template v-if="kamiDexShowChibis && kamiDexResultChibis.length">
+              <div class="kami-dex-voice-subtitle">最終結果の表情</div>
+              <div class="kami-dex-chibis kami-dex-results">
+                <button v-for="(chibi, i) in kamiDexResultChibis" :key="chibi.file" type="button" class="kami-dex-chibi"
+                        @click="kamiDexOpenZoom((kamiDexVictory ? 1 : 0) + i)">
+                  <img :src="chibi.file" :alt="kamiDexKami.name + 'のちびキャラ（' + chibi.label + '）'" loading="lazy" draggable="false">
+                  <span>{{ chibi.label }}</span>
+                </button>
+              </div>
+            </template>
+            <div v-if="kamiDexShowChibis" class="kami-dex-voice-subtitle">ちびキャラ</div>
             <div v-if="kamiDexShowChibis" class="kami-dex-chibis">
               <button v-for="(chibi, i) in kamiDexChibis" :key="chibi.file" type="button" class="kami-dex-chibi"
-                      @click="kamiDexOpenZoom(i)">
+                      @click="kamiDexOpenZoom(kamiDexChibiStart + i)">
                 <img :src="chibi.file" :alt="kamiDexKami.name + 'のちびキャラ（' + chibi.label + '）'" loading="lazy" draggable="false">
                 <span>{{ chibi.label }}</span>
               </button>
@@ -9118,7 +9162,7 @@
               <div class="kami-dex-voice-subtitle">エモート</div>
               <div class="kami-dex-chibis kami-dex-emotes">
                 <button v-for="(emote, i) in kamiDexEmotes" :key="emote.key" type="button" class="kami-dex-chibi"
-                        @click="kamiDexOpenZoom(kamiDexChibis.length + i)">
+                        @click="kamiDexOpenZoom(kamiDexChibiStart + kamiDexChibis.length + i)">
                   <span class="kami-dex-emote-img" :style="emote.style" role="img" :aria-label="kamiDexKami.name + 'のエモート（' + emote.label + '）'"></span>
                   <span>{{ emote.label }}</span>
                 </button>
@@ -9133,12 +9177,16 @@
     </div>
   </div>
 
-  <!-- カミ図鑑：ちびキャラ・エモートの拡大表示。左右の矢印（キーボードの←→でも可）で前後の絵へ、絵か背景を押すと閉じる -->
-  <div v-if="kamiDexOpen && kamiDexZoomItem" ref="kamiDexZoom" class="kami-dex-chibi-zoom" role="dialog" aria-modal="true" :aria-label="kamiDexZoomItem.label" tabindex="-1"
+  <!-- カミ図鑑：優勝の絵・ちびキャラ・エモートの拡大表示。左右の矢印（キーボードの←→でも可）で前後の絵へ、絵か背景を押すと閉じる -->
+  <div v-if="kamiDexOpen && kamiDexZoomItem" ref="kamiDexZoom" class="kami-dex-chibi-zoom" :class="{ wide: kamiDexZoomItem.victory }" role="dialog" aria-modal="true" :aria-label="kamiDexZoomItem.label" tabindex="-1"
        @click="kamiDexCloseZoom" @keydown.left.prevent="kamiDexZoomStep(-1)" @keydown.right.prevent="kamiDexZoomStep(1)" @keydown.esc.prevent.stop="kamiDexCloseZoom">
     <button v-if="kamiDexGallery.length > 1" type="button" class="kami-dex-zoom-nav prev" aria-label="前の絵" @click.stop="kamiDexZoomStep(-1)">‹</button>
     <figure>
-      <img v-if="kamiDexZoomItem.file" :key="kamiDexZoomItem.file" :src="kamiDexZoomItem.file" alt="" draggable="false">
+      <div v-if="kamiDexZoomItem.victory" :key="kamiDexZoomItem.file" class="kami-dex-victory-art">
+        <img :src="kamiDexZoomItem.file" alt="" draggable="false">
+        <div class="kami-dex-victory-copy"><b v-if="kamiDexKami && kamiDexKami.nickname">{{ kamiDexKami.nickname }}</b><strong>{{ kamiDexKami && kamiDexKami.name }}</strong><em v-if="kamiDexZoomItem.line">「{{ kamiDexZoomItem.line }}」</em></div>
+      </div>
+      <img v-else-if="kamiDexZoomItem.file" :key="kamiDexZoomItem.file" :class="{ 'small-art': kamiDexZoomItem.small }" :src="kamiDexZoomItem.file" alt="" draggable="false">
       <span v-else :key="kamiDexZoomItem.label" class="kami-dex-emote-img zoom" :style="kamiDexZoomItem.style" aria-hidden="true"></span>
       <figcaption>{{ kamiDexZoomItem.label }}<small v-if="kamiDexGallery.length > 1">{{ kamiDexZoomIndex + 1 }} / {{ kamiDexGallery.length }}</small></figcaption>
     </figure>
@@ -16357,9 +16405,26 @@ new Vue({
       const rest = KAMI_DEX_REST_CHIBIS[this.kamiDexNo];
       return rest ? [...base, rest] : base;
     },
-    // 拡大表示で順にめくる絵：ちびキャラ → エモートの順
+    // 創世決戦で優勝したときの一枚絵とセリフ
+    kamiDexVictory() {
+      const file = KAMI_VICTORY_ILLUST_FILES[this.kamiDexNo];
+      return file ? { label: '優勝の絵', file: assetUrl(file), line: GS_SCORING_KAMI_LINES[this.kamiDexNo] || '', victory: true } : null;
+    },
+    // 創世決戦の最終結果に出る、順位ごとの表情
+    kamiDexResultChibis() {
+      const set = KAMI_RESULT_CHIBI_FILES[this.kamiDexNo];
+      if (!set) return [];
+      return [['joy', '喜び'], ['meh', 'まずまず'], ['sad', '悔しい']].filter(([mood]) => set[mood]).map(([mood, label]) => ({ label, file: set[mood], small: true }));
+    },
+    // 拡大表示の並びで、ちびキャラが始まる番号
+    kamiDexChibiStart() {
+      return (this.kamiDexVictory ? 1 : 0) + this.kamiDexResultChibis.length;
+    },
+    // 拡大表示で順にめくる絵：優勝の絵 → 最終結果の表情 → ちびキャラ → エモートの順（図鑑の並びと同じ）
     kamiDexGallery() {
       return [
+        ...(this.kamiDexVictory ? [this.kamiDexVictory] : []),
+        ...this.kamiDexResultChibis,
         ...this.kamiDexChibis.map(c => ({ label: c.label, file: c.file })),
         ...this.kamiDexEmotes.map(e => ({ label: 'エモート（' + e.label + '）', style: e.style })),
       ];

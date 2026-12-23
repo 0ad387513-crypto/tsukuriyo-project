@@ -501,6 +501,25 @@ test("every chibi listed in the Kami encyclopedia exists", () => {
   assert.match(html, /return rest \? \[\.\.\.base, rest\] : base;/);
 });
 
+test("the Kami encyclopedia shows the victory art and the three result expressions of all ten Kami", () => {
+  const victory = html.match(/const KAMI_VICTORY_ILLUST_FILES = Object\.freeze\(\{([\s\S]*?)\r?\n\}\);/)[1];
+  const result = html.match(/const KAMI_RESULT_CHIBI_FILES = Object\.freeze\(\{([\s\S]*?)\r?\n\}\);/)[1];
+  for (let no = 1; no <= 10; no++) {
+    const art = victory.match(new RegExp(`'${no}': '([^']+)'`));
+    assert.ok(art && fs.existsSync(path.join(root, art[1])), `カミ${no}の優勝の絵`);
+    const row = result.match(new RegExp(`'${no}': \\{([^}]*)\\}`));
+    assert.ok(row, `カミ${no}の表情`);
+    for (const mood of ["joy", "meh", "sad"]) {
+      const file = row[1].match(new RegExp(`${mood}: '([^']+)'`));
+      assert.ok(file && fs.existsSync(path.join(root, file[1])), `カミ${no}の${mood}`);
+    }
+  }
+  // 一覧の番号と拡大表示の並びがずれないこと
+  assert.match(html, /\.\.\.\(this\.kamiDexVictory \? \[this\.kamiDexVictory\] : \[\]\),\s*\.\.\.this\.kamiDexResultChibis,\s*\.\.\.this\.kamiDexChibis\.map/);
+  assert.ok(html.includes('@click="kamiDexOpenZoom(kamiDexChibiStart + i)"'));
+  assert.ok(html.includes('@click="kamiDexOpenZoom(kamiDexChibiStart + kamiDexChibis.length + i)"'));
+});
+
 test("the chibi viewer steps through chibis then emotes and wraps around", () => {
   const vm = { kamiDexGallery: [{ label: "通常" }, { label: "喜び" }, { label: "エモート（あいさつ）" }], kamiDexZoomIndex: 0, _sfxPlay() {} };
   const step = appMethod("kamiDexZoomStep", "delta");
