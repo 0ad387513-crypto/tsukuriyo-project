@@ -3579,27 +3579,29 @@
   .gm-modal.gs-scoring-wide { width: min(1240px, 96vw); }
   /* スマートフォンでスクロールしたとき、上に残る見出しの行に下の文字や順位の丸が透けないようにする */
   .gm-modal.gs-scoring-wide > .gm-header { background: var(--gs-bg-deep); z-index: 5; }
-  .gm-podium { position: relative; height: clamp(430px, calc(100vh - 236px), 670px); overflow: hidden; border-radius: 6px; background: #0d0b08; border: 1px solid rgba(var(--gs-rgb), .22); }
+  .gm-podium { position: relative; height: clamp(500px, calc(100vh - 224px), 670px); overflow: hidden; border-radius: 6px; background: #0d0b08; border: 1px solid rgba(var(--gs-rgb), .22); }
   /* 左に文字を重ねるので、絵の左側を黒へなじませる（下は札を読みやすくするために少し暗くする） */
   .gm-podium::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(90deg, rgba(13, 11, 8, .9) 0%, rgba(13, 11, 8, .72) 30%, rgba(13, 11, 8, .18) 50%, rgba(13, 11, 8, 0) 62%),
-                linear-gradient(0deg, rgba(13, 11, 8, .55) 0%, rgba(13, 11, 8, 0) 34%); }
-  .gm-scoring-hero { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 12%;
-    animation: gmScoringHeroInKf 1s cubic-bezier(.2, .7, .3, 1) both; }
+    background: linear-gradient(90deg, rgba(13, 11, 8, .9) 0%, rgba(13, 11, 8, .72) 32%, rgba(13, 11, 8, .42) 48%, rgba(13, 11, 8, 0) 62%),
+                linear-gradient(0deg, rgba(13, 11, 8, .4) 0%, rgba(13, 11, 8, 0) 34%); }
+  /* 絵は上下を切らず、16:9のまま全体を右に寄せて置く（窓が横に長いときは左側が空くので、絵の左端を黒へぼかす） */
+  .gm-scoring-hero { position: absolute; top: 0; right: 0; z-index: 0; display: block; width: auto; max-width: none; height: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%); mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+    animation: gmScoringHeroInKf 1s ease-out both; }
   .gm-scoring-hero.is-fallback { object-fit: contain; object-position: right center; }
-  /* 狭い画面で上下が切れるとき、角が絵の上の端近くまであるツクヨミは一番上を残す */
-  .gm-scoring-hero[data-kami="9"] { object-position: 70% 0%; }
   .gm-podium-side { position: relative; z-index: 2; box-sizing: border-box; width: min(580px, 50%); height: 100%; padding: 22px 28px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-  .gm-podium-side .gm-done-title { text-align: left; margin-bottom: 0; }
-  .gm-podium-winner { display: flex; flex-direction: column; gap: 6px; animation: gmPodiumInKf .6s ease-out .2s both; text-shadow: 0 2px 10px rgba(0, 0, 0, .75); }
-  .gm-podium-rank { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 76px; line-height: 1; color: #f2d894; text-shadow: 0 0 18px rgba(240, 200, 110, .45), 0 2px 10px rgba(0, 0, 0, .75); }
-  .gm-podium-rank small { margin-left: 6px; font-size: 24px; }
-  .gm-podium-name { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 36px; letter-spacing: .06em; color: #dde2ea; }
+  /* 優勝者：だれが、どのカミで優勝したかを大きく出す。カミの名前をいちばん大きくする */
+  .gm-podium-winner { display: flex; flex-direction: column; gap: 6px; animation: gmPodiumInKf .6s ease-out .2s both; text-shadow: 0 2px 10px rgba(0, 0, 0, .85); }
+  .gm-podium-champion { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .gm-podium-rank { flex: none; padding: 3px 14px 4px; border-radius: 3px; background: linear-gradient(160deg, #ffe7a4, #c9993f); color: #2a1a05; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: .12em; text-indent: .12em; text-shadow: none; box-shadow: 0 0 18px rgba(240, 200, 110, .35); }
+  .gm-podium-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 34px; line-height: 1.3; letter-spacing: .04em; color: #eef1f6; }
+  .gm-podium-champion .gm-you { flex: none; margin-left: 0; text-shadow: none; }
   .gm-podium-winner.me .gm-podium-name, .gm-podium-card.me .gm-podium-card-name { color: #f2d894; }
-  .gm-podium-name .gm-you { vertical-align: 6px; text-shadow: none; }
-  .gm-podium-kami { color: #c9c2b2; font-size: 14px; }
-  .gm-podium-total { margin-top: 6px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 42px; line-height: 1.1; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
+  .gm-podium-nickname { margin-top: 6px; color: #ddd5c3; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 18px; line-height: 1.3; letter-spacing: .1em; }
+  .gm-podium-kami { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: min(74px, 5.8vw); font-weight: 700; line-height: 1.12; white-space: nowrap; color: #ffe9b4; text-shadow: 0 0 26px rgba(240, 200, 110, .5), 0 3px 12px rgba(0, 0, 0, .9); }
+  .gm-podium-total { font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 44px; line-height: 1.1; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
   .gm-podium-total small, .gm-podium-card-total small { margin-right: 8px; font-size: 13px; letter-spacing: .12em; color: #c9c2b2; }
+  .gm-podium-total small { font-size: 17px; }
   /* 2〜4位：ちびキャラを札の上にはみ出して大きく立たせ、その下に名前・カミ・星魂を置く */
   .gm-podium-others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .gm-podium-card {
@@ -3617,7 +3619,6 @@
   .gm-podium-card-kami { max-width: 100%; color: #c9c2b2; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gm-podium-card-total { margin-top: 2px; font-family: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 22px; color: var(--gs-text-strong); font-variant-numeric: tabular-nums; }
   /* 点数の内訳：優勝の画面の形のまま、1位は星魂の下に、2〜4位は札の中に棒と数字を足す。棒の長さは4人とも同じ物差し */
-  .gm-podium.is-details::before { background: linear-gradient(90deg, rgba(13, 11, 8, .92) 0%, rgba(13, 11, 8, .8) 32%, rgba(13, 11, 8, .52) 49%, rgba(13, 11, 8, 0) 64%), linear-gradient(0deg, rgba(13, 11, 8, .55) 0%, rgba(13, 11, 8, 0) 34%); }
   .gm-podium-breakdown { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
   .gm-podium-breakdown .gm-score-bar { height: 16px; background: rgba(255, 255, 255, .12); }
   .gm-podium-breakdown-items { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
@@ -3628,38 +3629,39 @@
   .gm-podium-card-parts .gm-score-bar { grid-column: 1 / -1; height: 8px; margin-bottom: 4px; background: rgba(255, 255, 255, .12); }
   .gm-podium-card-parts small { margin-left: 4px; font-size: 11px; color: #c9c2b2; }
   .gm-podium-card-parts b { font-weight: 400; color: var(--gs-text-strong); text-align: right; font-variant-numeric: tabular-nums; }
-  /* 内訳を足したぶん縦に長くなるので、順位の横に名前とカミを並べる。高さの足りない画面では文字とちびキャラも少し小さくする */
-  @media (min-width: 901px) {
-    .gm-podium.is-details .gm-podium-winner { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 22px; row-gap: 2px; }
-    .gm-podium.is-details .gm-podium-rank { grid-row: 1 / 3; align-self: center; }
-    .gm-podium.is-details .gm-podium-total, .gm-podium.is-details .gm-podium-breakdown { grid-column: 1 / -1; }
-  }
-  @media (min-width: 901px) and (max-height: 900px) {
-    .gm-podium.is-details { height: clamp(488px, calc(100vh - 236px), 670px); }
-    .gm-podium.is-details .gm-podium-side { padding: 14px 24px 14px; gap: 6px; }
-    .gm-podium.is-details .gm-podium-rank { font-size: 56px; }
-    .gm-podium.is-details .gm-podium-name { font-size: 26px; }
-    .gm-podium.is-details .gm-podium-total { margin-top: 0; font-size: 32px; }
-    .gm-podium.is-details .gm-podium-breakdown { gap: 4px; margin-top: 0; }
-    .gm-podium.is-details .gm-podium-breakdown-item b { font-size: 22px; }
-    .gm-podium.is-details .gm-podium-card { margin-top: 48px; padding-bottom: 8px; }
-    .gm-podium.is-details .gm-podium-chibi { width: 92px; height: 94px; margin-top: -52px; }
+  /* 高さの足りない画面では、内訳を開いても収まるように文字とちびキャラを少し小さくする（開く前と後で大きさを変えない） */
+  @media (min-width: 901px) and (max-height: 960px) {
+    .gm-podium-side { padding: 14px 24px; gap: 6px; }
+    .gm-podium-winner { gap: 2px; }
+    .gm-podium-rank { font-size: 20px; }
+    .gm-podium-name { font-size: 27px; }
+    .gm-podium-nickname { margin-top: 0; font-size: 15px; }
+    .gm-podium-kami { font-size: min(64px, 5.6vw); line-height: 1.08; }
+    .gm-podium-total { font-size: 32px; }
+    .gm-podium-breakdown { gap: 3px; margin-top: 0; }
+    .gm-podium-breakdown .gm-score-bar { height: 12px; }
+    .gm-podium-breakdown-item { flex-direction: row; align-items: baseline; gap: 8px; }
+    .gm-podium-breakdown-item b { font-size: 21px; }
+    .gm-podium-card { margin-top: 46px; padding-bottom: 7px; }
+    .gm-podium-chibi { width: 92px; height: 94px; margin-top: -54px; }
   }
   .gm-details-caret { margin-left: 6px; }
-  @keyframes gmScoringHeroInKf { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+  @keyframes gmScoringHeroInKf { from { opacity: 0; } to { opacity: 1; } }
   @keyframes gmPodiumInKf { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .gm-scoring-hero, .gm-podium-winner, .gm-podium-card { animation: none; } }
   /* 狭い画面：絵を上に横長のまま置き、その下に1位と2〜4位を並べる */
   @media (max-width: 900px) {
     .gm-podium { height: auto; display: flex; flex-direction: column; }
     .gm-podium::before { display: none; }
-    .gm-scoring-hero { position: relative; inset: auto; order: -1; height: auto; aspect-ratio: 16 / 9; }
+    .gm-scoring-hero { position: relative; order: -1; width: 100%; height: auto; -webkit-mask-image: none; mask-image: none; }
     .gm-podium-side { width: 100%; height: auto; padding: 14px 12px 16px; overflow: visible; }
-    .gm-podium-side .gm-done-title { text-align: center; }
     .gm-podium-winner { align-items: center; text-align: center; }
-    .gm-podium-rank { font-size: 52px; }
-    .gm-podium-name { font-size: 26px; }
-    .gm-podium-total { font-size: 32px; }
+    .gm-podium-champion { max-width: 100%; gap: 10px; }
+    .gm-podium-rank { font-size: 18px; padding: 2px 10px 3px; }
+    .gm-podium-name { font-size: 24px; }
+    .gm-podium-nickname { font-size: 15px; }
+    .gm-podium-kami { font-size: clamp(28px, 9.4vw, 56px); }
+    .gm-podium-total { font-size: 34px; }
     .gm-podium-others { gap: 8px; }
     .gm-podium-card { margin-top: 58px; padding: 0 4px 8px; }
     .gm-podium-chibi { width: 96px; height: 100px; margin-top: -60px; }
@@ -13720,11 +13722,14 @@
              「点数の内訳」を開くと、この形のまま1位と2〜4位のそれぞれに勝利・デッキ・返還の棒と数字を足す -->
         <div class="gm-podium" :class="{ 'is-details': gsScoringDetailsOpen }">
           <div class="gm-podium-side">
-            <div class="gm-done-title">最終結果</div>
             <div v-if="gsScoringWinnerRow" class="gm-podium-winner" :class="{ me: gsScoringWinnerRow.isMe }">
-              <span class="gm-podium-rank">1<small>位</small></span>
-              <span class="gm-podium-name">{{ gsScoringWinnerRow.name }}<span v-if="gsScoringWinnerRow.isMe" class="gm-you">あなた</span></span>
-              <span class="gm-podium-kami">{{ gsScoringWinnerRow.kamiName }}</span>
+              <span class="gm-podium-champion">
+                <span class="gm-podium-rank">{{ gsScoringTied ? '同率優勝' : '優勝' }}</span>
+                <span class="gm-podium-name">{{ gsScoringWinnerRow.name }}</span>
+                <span v-if="gsScoringWinnerRow.isMe" class="gm-you">あなた</span>
+              </span>
+              <span v-if="gsScoringWinnerRow.kamiCard && gsScoringWinnerRow.kamiCard.nickname" class="gm-podium-nickname">{{ gsScoringWinnerRow.kamiCard.nickname }}</span>
+              <span class="gm-podium-kami">{{ gsScoringWinnerRow.kamiCard ? gsScoringWinnerRow.kamiCard.name : gsScoringWinnerRow.kamiName }}</span>
               <span class="gm-podium-total"><small>星魂</small>{{ gsScoringWinnerRow.total }}</span>
               <div v-if="gsScoringDetailsOpen" class="gm-podium-breakdown">
                 <span class="gm-score-bar" aria-hidden="true">
@@ -18189,6 +18194,10 @@ new Vue({
     // 終戦の勝者発表演出用：優勝者（1位）のカミカード
     gsScoringWinnerRow() {
       return this.gsScoreRows.length ? this.gsScoreRows[0] : null;
+    },
+    // 星魂も勝利数も同じ1位が2人以上いる
+    gsScoringTied() {
+      return this.gsScoreRows.filter(r => r.rank === 1).length > 1;
     },
     gsScoringWinnerKami() {
       const row = this.gsScoringWinnerRow;
