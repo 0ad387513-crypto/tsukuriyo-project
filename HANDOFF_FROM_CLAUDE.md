@@ -1,5 +1,10 @@
 # Claude → Codex 引き継ぎメモ（2026-09-26 時点）
 
+## Claude 追記：v1.15.637（2026-12-23）
+
+- キジマさんが採用した創世神技のカットイン静止画3枚だけを本番へ反映（03 okuninushi-grove-fbcb0ea0488a／06 amenouzume-cutin-741b91c4db34／09 tsukuyomi-soft-eca80baf0963）。台帳のSHA-256・容量と一致を確認。アニメーション・台詞・決め絵（genesis-impact）・他のカミは変えていない。
+- 大元のフォルダ（v1.15.474）の差分のうち、divine_effects.js の表示先3行・_headers・optimized_assets.json と production_art.json の該当3件だけを v1.15.636 の上に載せた。旧3枚のファイルと記録は残している（previousFile に記録）。
+
 ## Claude 追記：v1.15.636（2026-12-22）
 
 - .voice-release の v1.15.618〜634（17件）を本番 v1.15.635（ChatGPT の創世神技・オープニング）の上に載せ直して公開。衝突は版・更新履歴・引き継ぎメモ・optimized_assets.json だけで、ゲーム本体は自動で合わさった。載せ直す前のブランチは backup/voice-release-before-rebase-20261222 に残した。全353テスト成功、ゲーム画面でエラー0件。

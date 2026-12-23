@@ -15,13 +15,13 @@ const DIVINE_SKILL_THEMES = Object.freeze({
 const DIVINE_SKILL_CUTINS = Object.freeze({
   "1": "kami_cutin/susanoo-cutin-ad6e2e8270ec.webp",
   "2": "kami_cutin/yamato-takeru-cutin-107d9d71a240.webp",
-  "3": "kami_cutin/okuninushi-grove-1c03ecfc9cd9.webp",
+  "3": "kami_cutin/okuninushi-grove-fbcb0ea0488a.webp",
   "4": "kami_cutin/takemikazuchi-cutin-fa6f656e6b96.webp",
   "5": "kami_cutin/omoikane-cutin-114849a0db96.webp",
-  "6": "kami_cutin/amenouzume-cutin-2614c1923e1f.webp",
+  "6": "kami_cutin/amenouzume-cutin-741b91c4db34.webp",
   "7": "kami_cutin/hinokagutsuchi-cutin-6c509856aba2.webp",
   "8": "kami_cutin/amaterasu-cutin-8ec22a9e9639.webp",
-  "9": "kami_cutin/tsukuyomi-hand-B-5451adc68469.webp",
+  "9": "kami_cutin/tsukuyomi-soft-eca80baf0963.webp",
   "10": "kami_cutin/orochi-kuro-card-robe-aac801784c5d.webp"
 });
 const DIVINE_SKILL1_EYES = Object.freeze({
