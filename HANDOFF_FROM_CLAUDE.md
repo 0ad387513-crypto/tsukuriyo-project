@@ -1,5 +1,11 @@
 # Claude → Codex 引き継ぎメモ（2026-09-26 時点）
 
+## Claude 追記：v1.15.639（2026-12-23）
+
+- 創世決戦の最終結果で「点数の内訳」を開いたときの形を作り直した（ユーザーの希望：優勝の画面に沿った形で点数の詳細も見せる）。4人の棒の表（.gm-score-list・.gm-score-row・.gm-score-parts・.gm-podium-details）は廃止。
+- 開いても .gm-podium-winner と .gm-podium-others はそのまま残し、1位は .gm-podium-breakdown、2〜4位は札の中の .gm-podium-card-parts に棒と数字を足す。棒の長さは4人とも gsScoreMax を基準にそろえている。
+- 幅901px以上では .is-details のとき順位の横に名前を並べ、高さ900px以下では文字とちびキャラを小さくして、1280×720 でもスクロールなしで収まる。点数の計算は変えていない。
+
 ## Claude 追記：v1.15.638（2026-12-23）
 
 - .release-worktree に未コミットで残っていた、承認済みのジェネシスカード9枚の新イラスト（No.189〜197、Codex 手元 v1.15.619、2026-12-14）を本番へ。320px・600px・編集室の元絵・production_art.json だけを載せた。カードの効果と文章は変更なし。

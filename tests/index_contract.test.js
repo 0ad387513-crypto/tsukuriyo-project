@@ -477,7 +477,7 @@ test("battle opening, legacy readiness, Orochi cut-ins and scoring skip stay wir
 test("four-player scoring keeps its vertical Kami reveal and victory BGM", () => {
   assert.match(html, /:src="kamiSelectionIllustrationUrl\(gsScoringWinnerKami\)"/);
   // 最終結果では1位だけを大きく見せる。右に1位のカミの勝利の一枚絵（10柱・縦2:3）、2〜4位はちびキャラの札、
-  // 点数の内訳（棒の表）は「点数の内訳」を開いたときだけ出す。絵が読めなければ神託の儀の縦長の絵にする
+  // 点数の内訳は「点数の内訳」を開いたときに、同じ形のまま1位と2〜4位のそれぞれへ棒と数字を足す。絵が読めなければ神託の儀の縦長の絵にする
   const victory = html.match(/const KAMI_VICTORY_ILLUST_FILES = Object\.freeze\(\{([\s\S]*?)\}\);/);
   assert.ok(victory, "KAMI_VICTORY_ILLUST_FILES was not found");
   const victoryFiles = [...victory[1].matchAll(/'(\d+)': '([^']+)'/g)];
@@ -488,7 +488,8 @@ test("four-player scoring keeps its vertical Kami reveal and victory BGM", () =>
   }
   assert.match(html, /class="gm-scoring-hero"[\s\S]{0,200}:src="\(!gsScoringHeroFailed && gsScoringWinnerVictoryUrl\) \|\| kamiSelectionIllustrationUrl\(gsScoringWinnerKami\)"[\s\S]{0,200}@error="gsScoringHeroFailed = true"/);
   assert.match(html, /v-for="\(row, i\) in gsScoreRows\.slice\(1\)"[\s\S]{0,400}class="gm-podium-chibi"><img v-if="row\.chibi" :src="row\.chibi"/);
-  assert.match(html, /<div v-if="gsScoringDetailsOpen" class="gm-podium-details">[\s\S]{0,800}<ol class="gm-score-list">/);
+  assert.match(html, /<div v-if="gsScoringWinnerRow" class="gm-podium-winner"[\s\S]{0,800}<div v-if="gsScoringDetailsOpen" class="gm-podium-breakdown">[\s\S]{0,1400}gsScoringWinnerRow\.converted \}\}/);
+  assert.match(html, /<ol v-if="gsScoreRows\.length > 1" class="gm-podium-others">[\s\S]{0,1400}<span v-if="gsScoringDetailsOpen" class="gm-podium-card-parts">/);
   assert.match(html, /gsScoringDetailsOpen = !gsScoringDetailsOpen">点数の内訳/);
   assert.match(html, /GS_SCORING_KAMI_LINES/);
   assert.match(html, /gsScoringWinnerLine/);
