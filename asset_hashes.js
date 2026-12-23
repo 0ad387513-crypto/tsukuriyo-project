@@ -547,7 +547,7 @@ const ASSET_HASHES = Object.freeze({
   "kami_illustrations/selection/008.webp": "fd8bee757b",
   "kami_illustrations/selection/009.webp": "e63a2ac7f6",
   "kami_illustrations/selection/010.webp": "64a63781c1",
-  "kami_illustrations/victory/amaterasu-952fe018b60a.webp": "952fe018b6",
+  "kami_illustrations/victory/amaterasu-96c2755790be.webp": "96c2755790",
   "kami_illustrations/victory/amenouzume-1a8cdb5855be.webp": "1a8cdb5855",
   "kami_illustrations/victory/hinokagutsuchi-32cca294bfe1.webp": "32cca294bf",
   "kami_illustrations/victory/okuninushi-03c6c38757a8.webp": "03c6c38757",
