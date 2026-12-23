@@ -1,5 +1,10 @@
 # Claude → Codex 引き継ぎメモ（2026-09-26 時点）
 
+## Claude 追記：v1.15.638（2026-12-23）
+
+- .release-worktree に未コミットで残っていた、承認済みのジェネシスカード9枚の新イラスト（No.189〜197、Codex 手元 v1.15.619、2026-12-14）を本番へ。320px・600px・編集室の元絵・production_art.json だけを載せた。カードの効果と文章は変更なし。
+- previousArt／previousHashed は、本番に無い soft-light 版ではなく、直前まで本番で使っていた redesign 版を指すように直した。
+
 ## Claude 追記：v1.15.637（2026-12-23）
 
 - キジマさんが採用した創世神技のカットイン静止画3枚だけを本番へ反映（03 okuninushi-grove-fbcb0ea0488a／06 amenouzume-cutin-741b91c4db34／09 tsukuyomi-soft-eca80baf0963）。台帳のSHA-256・容量と一致を確認。アニメーション・台詞・決め絵（genesis-impact）・他のカミは変えていない。
