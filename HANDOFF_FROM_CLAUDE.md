@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（2026-09-26 時点）
 
+## Claude 追記：v1.15.648（2026-12-24）
+
+- output/chatgpt-art-requests-20261224-立ち絵との統一/ の zip 3つを順に採用した。10柱29枚は v1.15.647 と同じ中身なので変更なし。今回入れたのは追加修正版（立ち絵7柱・枠付きカード7枚×2サイズ・ちびキャラなど16枚）と、オロチ画質修正版（立ち絵とカード）。ヤマタノオロチ_龍修正版・龍修正_札なし・追加修正版の中のオロチの立ち絵とカードは途中版で使っていない。
+- 立ち絵は kami_illustrations/optimized/ に取り込み、同じ中身を kami_illustrations/（対戦・勝敗画面）と selection/（カミ図鑑・カミピック・神託）へ置いた。カミカードは kami_card_images/optimized/ の *-refined-* と、600・320 の番号のファイルが同じ中身。
+- カミカードの文字は、直前の本番のカードとゲームの現行データの両方と照合し、差はなかった。
+- 透過の絵は、背景に残っていた薄い点だけを消してから scripts/import_visual_asset.py で取り込んだ。原本には手を加えていない。
+- v1.15.647 で描き足したアメノウズメの額の印は、ChatGPT の版に入ったので、描き足しをやめて原本どおりにした。
+- このPCの Python は C:/Users/0ad38/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe（Pillow 入り）。取り込みスクリプトと tests/test_import_visual_asset.py はこれで動く。
+
 ## Claude 追記：v1.15.647（2026-12-24）
 
 - 立ち絵と合っていなかったカミの絵29枚を差し替えた。原本は output/chatgpt-art-requests-20261223-ヒノカグツチ統一/完成/ と output/chatgpt-art-requests-20261224-立ち絵との統一/各カミ/完成/。何をどう直したかは同じフォルダの依頼文.txt。
