@@ -14,7 +14,7 @@ const DIVINE_SKILL_THEMES = Object.freeze({
 });
 const DIVINE_SKILL_CUTINS = Object.freeze({
   "1": "kami_cutin/susanoo-cutin-ad6e2e8270ec.webp",
-  "2": "kami_cutin/yamato-takeru-cutin-107d9d71a240.webp",
+  "2": "kami_cutin/yamato-takeru-cutin-bare-right-5a5636e0c2dc.webp",
   "3": "kami_cutin/okuninushi-grove-fbcb0ea0488a.webp",
   "4": "kami_cutin/takemikazuchi-cutin-fa6f656e6b96.webp",
   "5": "kami_cutin/omoikane-cutin-114849a0db96.webp",
