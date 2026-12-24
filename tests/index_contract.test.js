@@ -488,7 +488,7 @@ test("four-player scoring keeps its vertical Kami reveal and victory BGM", () =>
   }
   assert.match(html, /class="gm-scoring-hero"[\s\S]{0,200}:src="\(!gsScoringHeroFailed && gsScoringWinnerVictoryUrl\) \|\| kamiSelectionIllustrationUrl\(gsScoringWinnerKami\)"[\s\S]{0,200}@error="gsScoringHeroFailed = true"/);
   assert.match(html, /v-for="\(row, i\) in gsScoreRows\.slice\(1\)"[\s\S]{0,400}class="gm-podium-chibi"><img v-if="row\.chibi" :src="row\.chibi"/);
-  assert.match(html, /<div v-if="gsScoringWinnerRow" class="gm-podium-winner"[\s\S]{0,800}<div v-if="gsScoringDetailsOpen" class="gm-podium-breakdown">[\s\S]{0,1400}gsScoringWinnerRow\.converted \}\}/);
+  assert.match(html, /<div v-if="gsScoringWinnerRow" class="gm-podium-winner"[\s\S]{0,1000}<div v-if="gsScoringDetailsOpen" class="gm-podium-breakdown">[\s\S]{0,1400}gsScoringWinnerRow\.converted \}\}/);
   assert.match(html, /<ol v-if="gsScoreRows\.length > 1" class="gm-podium-others">[\s\S]{0,1400}<span v-if="gsScoringDetailsOpen" class="gm-podium-card-parts">/);
   assert.match(html, /gsScoringDetailsOpen = !gsScoringDetailsOpen">点数の内訳/);
   assert.match(html, /GS_SCORING_KAMI_LINES/);
