@@ -19,9 +19,9 @@ const DIVINE_SKILL_CUTINS = Object.freeze({
   "4": "kami_cutin/takemikazuchi-cutin-fa6f656e6b96.webp",
   "5": "kami_cutin/omoikane-cutin-114849a0db96.webp",
   "6": "kami_cutin/amenouzume-cutin-741b91c4db34.webp",
-  "7": "kami_cutin/hinokagutsuchi-cutin-6c509856aba2.webp",
+  "7": "kami_cutin/hinokagutsuchi-refined-v2-efe159dd1aea.webp",
   "8": "kami_cutin/amaterasu-cutin-8ec22a9e9639.webp",
-  "9": "kami_cutin/tsukuyomi-soft-eca80baf0963.webp",
+  "9": "kami_cutin/tsukuyomi-moonlight-7e8946a08851.webp",
   "10": "kami_cutin/orochi-kuro-card-robe-aac801784c5d.webp"
 });
 const DIVINE_SKILL1_EYES = Object.freeze({
@@ -120,7 +120,7 @@ const GENESIS_IMPACTS = Object.freeze({
   3: 'divine_assets/okuninushi-charge-ccc7e13a4ddd.webp',
   4: 'divine_assets/genesis-impact-04-5de0a0c5911f.webp',
   5: 'divine_assets/genesis-impact-05-a8a5bef71ea7.webp',
-  6: 'divine_assets/genesis-impact-06-cc034c24ae43.webp',
+  6: 'divine_assets/genesis-impact-06-c875119e3841.webp',
   7: 'divine_assets/genesis-impact-07-126050edd6c3.webp',
   8: 'divine_assets/genesis-impact-08-12eaf50e7fe5.webp',
   9: 'divine_assets/genesis-lake-hd-10698719178c.webp',
@@ -131,7 +131,7 @@ const GROVE_POSES = ['divine_assets/okuninushi-flight-1648035b0869.webp', 'divin
 const GENESIS_LAYERS = Object.freeze({
   grove: [...GROVE_POSES, 'divine_assets/grove-wolf-6237e34816b6.webp',
     'divine_assets/grove-stag-cf3b857efe13.webp', 'divine_assets/grove-boar-6ef2560a7ff4.webp'],
-  camellia: ['divine_assets/genesis-kagura-6a21e970ffe0.webp', 'divine_assets/uzume-dancing-fan-58f66d58600d.webp', DIVINE_UZUME_PETAL_ATLAS],
+  camellia: ['divine_assets/genesis-kagura-f600bc3fe5b8.webp', 'divine_assets/uzume-fan-turn-a31d5854883b.webp', DIVINE_UZUME_PETAL_ATLAS],
   flame: ['divine_assets/genesis-rift-03ef507175c0.webp','divine_assets/genesis-basalt-69e391dc2aa5.webp'],
   sun: ['divine_assets/yata-twilight-4a0d95dfe20e.webp',DIVINE_YATA_MIRROR],
   moon: ['divine_assets/tsukuyomi-wave-91aa101c2fe4.webp'],
@@ -267,87 +267,136 @@ function paintGenesisImpact(ctx, motif, images, t) {
   function veil(color,amount){
     ctx.globalAlpha=fade*clamp(amount);ctx.fillStyle=color;ctx.fillRect(0,0,1280,720);
   }
-  // 手・扇・袖は同じ大きさのまま、肘から弧を描き、手首を少し遅れて返す。
+  // 扇の要を基準に、手のひらから小指側、手の甲へと握りを送る。
+  // 3列×2段の原画上の要と、扇の上辺の中心。手首の太さは全コマ共通。
   function kagura(){
-    const [bloom,stage,fan,petals]=images;
-    const size=676;
-    const sweep=time=>{
-      const angle=(a,b)=>.5-.5*cos(PI*clamp((time-a)/(b-a)));
-      const lead=angle(.01,.225)-angle(.228,.436);
-      const wrist=angle(.05,.255)-angle(.264,.467);
-      const out=angle(.455,.604);
-      const reach=sin(PI*lead);
-      const x=452+376*lead-84*out;
-      const y=613-53*reach+583*out;
-      const rot=.18*(2*lead-1)+.105*(2*wrist-1)+.09*out;
-      const grip=size*.112;
-      return {x,y,rot,gx:x+grip*sin(rot),gy:y-grip*cos(rot)};
-    };
-    const {x,y,rot,gx,gy}=sweep(t);
-    if(enter<1)scene(stage);
-    scene(bloom,enter);
-    ctx.globalCompositeOperation='lighter';
-    for(const [begin,end] of [[.036,.252],[.26,.467]]){
-      const k=phase(begin,end);
-      if(k<=0||k>=1)continue;
-      for(let i=0;i<3;i++){
-        ribbon(v=>{
-          const pose=sweep(begin+v*(end-begin));
-          const r=size*(.46+i*.035);
-          return [pose.gx+sin(pose.rot)*r,pose.gy-cos(pose.rot)*r];
-        },max(0,k-.335),k,'#ffe699',i===1?3:1,sin(k*PI)*.6);
-      }
+   const T=t*4.2;
+   const [bloom,stage,fan,petals]=images;
+   const exp=Math.exp;
+   const ramp=(x,a,b)=>clamp((x-a)/(b-a));
+   const smooth=(x,a,b)=>{let u=ramp(x,a,b);return u*u*(3-2*u)};
+   const begin=.38, duration=.32, end=begin+duration;
+   const fade=1-smooth(T,3.80,4.2), enter=smooth(T,2.635,2.855);
+   const poses=[[265,256,264,204],[269,257,246,152],[265,257,236,83],[264,254,257,17],[247,256,277,85],[246,256,270,205]];
+   function pose(time){
+     const u=(time-begin)/duration,p=smooth(u,0,1), wrist=smooth(u,.12,1.04);
+     const follow=smooth(time,end-.07,end+.46), lift=smooth(time,-.04,begin-.04);
+     const x=954-656*p-292*follow;
+     const y=540-44*sin(PI*p)+128*(1-lift)+506*follow*follow;
+     const rot=.34-.78*wrist-.23*follow;
+     const frame=u<.04?0:u<.225?1:u<.36?2:u<.64?3:u<.81?4:5;
+     return {x,y,rot,frame};
+   }
+
+   function scene(im,a){if(!ready(im))return;ctx.globalAlpha=clamp(a)*fade;ctx.drawImage(im,0,0,1280,720)}
+   if(enter<1)scene(stage,1);if(enter>0)scene(bloom,enter);
+   // 残光は過去の扇の縁をたどる。帯は奥から手前へ幅を変えて消える。
+   const tail=.33;
+   if(T>begin && T<end+tail){
+     ctx.globalCompositeOperation='lighter';
+     const hi=ramp(T,begin,end),lo=ramp(T-tail,begin,end);
+     const opacity=(1-smooth(T,end-.035,end+tail))*fade;
+     const curve=(s,offset)=>{
+       const u=lo+(hi-lo)*s, a=pose(begin+duration*u),r=301+offset;
+       const age=T-begin-duration*u;
+       return [a.x+sin(a.rot)*r-104*age,a.y-cos(a.rot)*r+age*38+offset*.12];
+     };
+     function band(center,width,color,power){
+       ctx.beginPath();
+       for(let j=0;j<=100;j++){
+         const f=1-Math.abs(j-50)/50;
+         const w=width*Math.pow(max(0,sin(PI*f)),1.32)*(.7+.3*smooth(hi,0,.6))*(j>50?-1:1);
+         ctx.lineTo(...curve(f,center+w));
+       }
+       ctx.closePath();ctx.globalAlpha=opacity*power;const sheen=ctx.createLinearGradient(...curve(0,center),...curve(1,center));
+       sheen.addColorStop(0,color+'00');sheen.addColorStop(.39,color+'a0');sheen.addColorStop(.82,color);sheen.addColorStop(1,color+'1a');
+       ctx.fillStyle=sheen;ctx.fill()
+     }
+     {
+       band(0,31,'#ffbc54',.19);band(0,11,'#ffdb73',.49);
+       band(0,5,'#fff4c6',.99);band(-38,1.7,'#f6d486',.76)
+     }
+   }
+   const wind=smooth(T,begin+duration*.51,1.64)*(1-smooth(T,2.49,3.32));
+   const spiral=(h,a,r)=>[638+88*h*sin(h*4+T*1.45)+(74+h*512)*cos(a)*r,468-525*h+sin(a)*(17+h*108)*r];
+   if(wind>0){
+     ctx.globalCompositeOperation='lighter';
+     for(let i=0;i<4;i++){
+       const rise=1.14*smooth(T,.51,2.19);
+       ctx.beginPath();
+       for(let j=0;j<=100;j++){
+        const h=rise*j/100;ctx.lineTo(...spiral(h,h*10.7-T*4.6+i*2.51,.94))
+       }
+       ctx.globalAlpha=.32*wind*fade;ctx.strokeStyle='#9cefc3';ctx.lineWidth=i%2?1.3:3;ctx.stroke()
+     }
+   }
+   ctx.globalCompositeOperation='source-over';
+   function scatter(front){
+    if(!ready(petals))return;
+    const w=petals.naturalWidth/4,h=petals.naturalHeight/2;
+    for(let i=0;i<144;i++){
+      const u=.16+.66*rand(i+43),release=begin+duration*u,age=T-release;
+      if(age<0)continue;
+      const a=i*2.4+age*(2.85+rand(i+501)*1.6),z=sin(a);
+      if((z>0)!==front)continue;
+      const b=smooth(age,.09,.98),alt=(age*(.36+rand(i+78)*.23)+rand(i+296)*1.13)%1.13;
+      const [px,py]=spiral(alt,a,.61+rand(i+344)*.53);
+      const {x,y,rot,frame}=pose(release);
+      const [pin,,tip,width]=poses[frame],off=(tip-pin-rand(i+67)*width*.55)*712/512;
+      const r=92+rand(i+30)*244;
+      const speed=656*6*u*(1-u)/duration;
+      const travel=(speed*1.14+rand(i+42)*1170)*(1-exp(-age*5.6))/5.6;
+      const tx=(x+sin(rot)*r+cos(rot)*off-travel)*(1-b)+b*px;
+      const ty=(y-cos(rot)*r+sin(rot)*off-age*(96+rand(i+95)*310)+age*age*125)*(1-b)+b*py;
+      const sz=(11+rand(i+87)*34)*(1+z*.33);
+      ctx.save();ctx.translate(tx,ty);ctx.rotate(i+age*3.9);ctx.scale(1,.17+.83*Math.abs(cos(i+age*4.8)));
+      ctx.globalAlpha=fade*(front ? .94 : .58)*smooth(age,0,.056)*(1-b+b*min(1,alt*9))*(1-.74*enter);
+      ctx.drawImage(petals,i%4*w,Math.floor(i/4)%2*h,w,h,-sz/2,-sz/2,sz,sz);ctx.restore()
     }
-    const column=(v,a,r)=>[625+85*sin(v*4+t*6)+(73+v*521)*cos(a)*r,635-695*v+sin(a)*(25+v*105)*r];
-    const wind=phase(.285,.55)*(1-phase(.635,.8));
-    if(wind>0)for(let i=0;i<5;i++){
-      const h=min(1.15,phase(.285,.6)*1.26+i*.025);
-      ribbon(v=>column(v,v*11.5-t*19+i*2.51,.96),0,h,'#a3ffdb',i%2?1.5:4,wind*.32);
-    }
-    if(wind>0)for(let i=0;i<116;i++){
-      const v=(t*1.5+rand(i+151))%1;
-      const a=11.5*v-t*19+i%5*2.51;
-      const [x,y]=column(v,a,.85+rand(i+44)*.27);
-      ctx.globalAlpha=wind*fade*(.55+.4*sin(a))*sin(PI*v);
-      ctx.fillStyle=i%2?'#ffdb72':'#a3ffcf';
-      ctx.beginPath();ctx.ellipse(x,y,1+rand(i)*3,1+rand(i)*2,0,0,turn);ctx.fill();
-    }
-    glow(gx,gy,245,'#ffc672',.32*(1-phase(.45,.58)));
-    ctx.globalCompositeOperation='source-over';
-    function scatter(front){
-      if(!ready(petals))return;
-      const w=petals.naturalWidth/4,h=petals.naturalHeight/2;
-      for(let i=0;i<240;i++){
-        const p=rand(i),second=i%2;
-        const release=(second ? .26:.036)+p*(second ? .207:.216);
-        const age=t-release;
-        if(age<=0)continue;
-        const a=i*2.4+age*(12+rand(501+i)*7);
-        const z=sin(a);
-        if((z>0)!==front)continue;
-        const {gx:fx,gy:fy,rot:angle}=sweep(release);
-        const b=clamp((t-.23)*3.8)*ease(clamp(age*4.2));
-        const alt=(age*(1.32+rand(i+78)*.92)+rand(i+296)*1.13)%1.13;
-        const [px,py]=column(alt,a,.61+rand(i+344)*.53);
-        const r=245+rand(i+30)*106;
-        const tx=(fx+sin(angle)*r+(second?-1:1)*age*990)*(1-b)+b*px;
-        const ty=(fy-cos(angle)*r-age*390+age*age*1720)*(1-b)+b*py;
-        const size=(12+rand(i+87)*38)*(1+z*.35);
-        ctx.save();ctx.translate(tx,ty);ctx.rotate(i+age*11);
-        ctx.scale(1,.16+.84*Math.abs(cos(i+age*18)));
-        ctx.globalAlpha=fade*(front ? .97:.63)*clamp(age*26)*(1-b+b*min(1,alt*9))* (1-.65*enter);
-        ctx.drawImage(petals,i%4*w,floor(i/4)%2*h,w,h,-size/2,-size/2,size,size);
-        ctx.restore();
-      }
-    }
-    scatter(false);
-    if(ready(fan)&&t<.604){
-      ctx.save();ctx.translate(x,y);ctx.rotate(rot);
-      ctx.globalAlpha=fade;
-      ctx.drawImage(fan,-size*.49,-size*.67,size,size);
-      ctx.restore();
-    }
-    scatter(true);
+   }
+   scatter(false);
+   if(ready(fan)&&T<end+.46){
+     const {x,y,rot,frame}=pose(T),[px,py]=poses[frame],w=fan.naturalWidth/3,h=fan.naturalHeight/2;
+     ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+     ctx.globalAlpha=fade*(1-smooth(T,end+.08,end+.4));
+     ctx.drawImage(fan,frame%3*w,Math.floor(frame/3)*h,w,h,-712*px/512,-712*py/512,712,712);ctx.restore()
+   }
+   scatter(true);
+   // 舞台の花紋に集光し、金扇が現れる瞬間だけ光を客席まで広げる。
+   if(T>2.26 && T<3.62){
+     const charge=smooth(T,2.26,2.68), burst=smooth(T,2.61,2.82);
+     const shine=charge*(1-smooth(T,2.78,3.16));
+     const x=633,y=468;
+     ctx.save();
+     ctx.globalCompositeOperation='lighter';
+     glow(x,y,50+130*charge+790*burst,'#ffbd50',shine*(.6-.14*burst));
+     ctx.save();ctx.translate(x,y);ctx.scale(1,.15);
+     glow(0,0,70+320*charge+365*burst,'#ffe38c',shine*.65);
+     ctx.restore();
+     // 扇骨のように開く光。薄い帯を重ね、粒は足さない。
+     const spread=smooth(T,2.53,2.91);
+     const rayPower=smooth(T,2.49,2.76)*(1-smooth(T,2.82,3.32));
+     if(rayPower>0){
+       ctx.translate(x,y);
+       for(let j=-6;j<=6;j++){
+         const len=(166+spread*665)*(.74+.25*rand(432+j));
+         const w=len*(.035+.071*rand(184+j));
+         ctx.save();ctx.rotate(j*(.083+.149*spread)+.033*sin(j*34));
+         const light=ctx.createLinearGradient(0,0,0,-len);
+         light.addColorStop(0,'#fff8ce');light.addColorStop(.44,'#ffde8a88');light.addColorStop(1,'#ffbb4a00');
+         ctx.fillStyle=light;ctx.globalAlpha=rayPower*(.29+.22*rand(50+j));
+         ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-w,-len);ctx.lineTo(w,-len);ctx.closePath();ctx.fill();
+         ctx.restore();
+       }
+     }
+     ctx.restore();
+     // 水面だけにゆっくり反射を残す。
+     const reflection=smooth(T,2.75,2.96)*(1-smooth(T,2.96,3.62));
+     ctx.save();ctx.globalCompositeOperation='lighter';
+     for(const side of [-1,1])glow(x+side*(230+270*smooth(T,2.75,3.58)),642,215,'#ffce78',reflection*.23);
+     ctx.restore();
+   }
+
   }
   // 爪が岩盤をえぐる衝撃と、溜めた熱が噴き出す衝撃を分ける。
   function inferno(){
@@ -362,12 +411,13 @@ function paintGenesisImpact(ctx, motif, images, t) {
     // 爪先が通過するまでは無傷の岩肌だけを見せる。
     if(strike>0){
       const cut=new Path2D();
-      cut.moveTo(-120,840);
+      // 画面右に構えた左爪から、右上→左下へ岩を切り開く。
+      cut.moveTo(1400,840);
       for(let i=0;i<=60;i++){
         const v=i/60;
-        cut.lineTo(-625+2090*strike+264*v+rand(i)*58,790-860*v);
+        cut.lineTo(1465-2090*strike+264*v+rand(i)*58,790-860*v);
       }
-      cut.lineTo(-120,-70);cut.closePath();
+      cut.lineTo(1400,-70);cut.closePath();
       ctx.save();ctx.clip(cut);scene(images[1]);ctx.restore();
     }
     veil('#240206',.64*pressure);
@@ -375,7 +425,7 @@ function paintGenesisImpact(ctx, motif, images, t) {
     for(let i=0;i<3;i++){
       const k=phase(.087+i*.018,.198+i*.018);
       if(k<=0||k>=1)continue;
-      const point=v=>[1280*v*1.36-235,800-v*890+142*sin(v*PI)+i*85-117];
+      const point=v=>[1505-1280*v*1.36,v*890-90+142*sin(v*PI)+i*85-117];
       const talon=new Path2D();
       for(let j=0;j<=32;j++){
         const v=j/32,[x,y]=point(k-.55*(1-v));
@@ -394,13 +444,13 @@ function paintGenesisImpact(ctx, motif, images, t) {
     if(pressure>0 && release<1){
       scene(images[1],pressure*(1-release));
       const strength=pressure*(1-release);
-      for(let i=0;i<82;i++){
+      for(let i=0;i<22;i++){
         const p=(rand(i+183)+t*6)%1,seed=rand(i+205);
         const x=80+seed*1190+sin(p*4+i)*22;
         const y=650-seed*370+rand(i+90)*190-240*p;
         const h=(4+rand(i+9)*29)*strength;
         ctx.fillStyle=i%3?'#ff7b09':'#ffe36c';
-        ctx.globalAlpha=strength*(1-p)*fade;
+        ctx.globalAlpha=.62*strength*(1-p)*fade;
         ctx.fillRect(x,y,1+2*rand(i),h);
       }
     }
@@ -413,9 +463,9 @@ function paintGenesisImpact(ctx, motif, images, t) {
     ctx.restore();
     ctx.globalCompositeOperation='lighter';
     glow(660,475,920,'#ff8d1b',sin(PI*phase(.505,.622))*.94);
-    for(let i=0;i<168;i++){
-      const first=i<60,seed=rand(i+73);
-      const age=t-(first ? .095+.13*seed:.51+rand(i+180)*.156);
+    for(let i=0;i<54;i++){
+      const first=i<20,seed=rand(i+73);
+      const age=t-(first ? .095+.13*(1-seed):.51+rand(i+180)*.156);
       if(age<0)continue;
       const v=age*(first?3.6:2.22);
       if(v>=1)continue;
@@ -424,7 +474,7 @@ function paintGenesisImpact(ctx, motif, images, t) {
       const y=(first?690-seed*353:710)-v*((first?430:890)+rand(i+89)*1080)+995*v*v;
       const s=(first?3:5)+rand(i)*16;
       ctx.save();ctx.translate(x,y);ctx.rotate(i+v*11);
-      ctx.globalAlpha=fade*(1-v*v);
+      ctx.globalAlpha=fade*(1-v*v)*(i%4===0?1:.57);
       if(i%4===0){
         ctx.globalCompositeOperation='source-over';
         ctx.beginPath();ctx.moveTo(-s,0);ctx.lineTo(-s*.35,-s*.9);ctx.lineTo(s*.8,-s*.26);ctx.lineTo(s,s*.65);ctx.lineTo(0,s*1.48);ctx.closePath();
@@ -612,6 +662,16 @@ function paintGenesisImpact(ctx, motif, images, t) {
   // 接写専用の原画で亀裂と破片を描く。仮面の輪郭は原画の座標系で指定する。
   function unseal(){
     const [portrait,closeup]=images;
+    // 角の白い照りを抑え、髪と龍の玉には赤い反射を残す。
+    function shadeHorn(x,y,rx,ry,angle){
+      ctx.save();
+      ctx.translate(x,y);ctx.rotate(angle);ctx.scale(rx,ry);
+      const shade=ctx.createRadialGradient(0,0,0,0,0,1);
+      shade.addColorStop(0,'rgba(15,0,6,.62)');
+      shade.addColorStop(.6,'rgba(15,0,6,.46)');
+      shade.addColorStop(1,'rgba(15,0,6,0)');
+      ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore();
+    }
     veil('#000000',1);
     if(t<.319 && ready(closeup)){
       const {outline,pieces,cracks,origin}=orochiFractureGeometry();
@@ -627,6 +687,8 @@ function paintGenesisImpact(ctx, motif, images, t) {
       const paintMask=alpha=>{
         ctx.globalAlpha=alpha;
         ctx.drawImage(closeup,0,0,width,height);
+        shadeHorn(161,190,132,120,0);
+        shadeHorn(367,14,70,49,0);
       };
       if(!split)paintMask(1);
       else if(t<.217){
@@ -690,6 +752,8 @@ function paintGenesisImpact(ctx, motif, images, t) {
     // 解放後は一枚絵を共用する。顔から髪、龍へ光を広げ、毛先を途中で切らない。
     if(face>0){
       scene(portrait,face*face*(3-2*face));
+      shadeHorn(501,111,163,81,1.05);
+      shadeHorn(769,111,154,77,-1.05);
       const reveal=phase(.51,.90);
       if(reveal<1){
         const radius=60+708*reveal*reveal;
@@ -1135,7 +1199,14 @@ if (typeof Vue !== 'undefined') {
         </svg>
         <img v-else class="genesis-hero" :src="effect.sealedCutin || effect.cutin" alt="" @error="artError">
         <div class="genesis-aura-ring"></div>
-        <template v-if="effect.motif !== 'camellia'"><i v-for="i in 18" :key="'genesis-mote'+i" class="genesis-mote" :style="{'--i':i,'--mote-x':((i*43)%100)+'%','--mote-y':((i*29)%100)+'%','--mote-turn':(i*37)+'deg'}"></i></template>
+        <!-- 仮面絵の contain に合わせる。オロチ用の黒い下地を陰影に重ねない。 -->
+        <svg v-if="effect.sealedCutin" class="genesis-hero horn-shade" style="background:transparent;pointer-events:none" viewBox="0 0 620 348.75" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <defs><radialGradient :id="'horn-'+_uid">
+            <stop stop-color="#100008" stop-opacity=".52"/><stop offset="100%" stop-color="#100008" stop-opacity="0"/>
+          </radialGradient></defs>
+          <g :fill="'url(#horn-'+_uid+')'"><ellipse cx="298" cy="151" rx="41" ry="42"/><ellipse cx="351" cy="88" rx="24" ry="24"/></g>
+        </svg>
+        <template v-if="!['camellia','flame','dragon','moon'].includes(effect.motif)"><i v-for="i in 18" :key="'genesis-mote'+i" class="genesis-mote" :style="{'--i':i,'--mote-x':((i*43)%100)+'%','--mote-y':((i*29)%100)+'%','--mote-turn':(i*37)+'deg'}"></i></template>
         <div v-if="effect.motif === 'blade' || effect.motif === 'thunder'" class="genesis-slash"></div>
         <div v-if="effect.motif === 'script'" class="genesis-fate-thread"></div>
         <div v-if="effect.motif === 'sun'" class="genesis-sunrays"></div>
